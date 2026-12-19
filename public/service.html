@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Service Credentials &mdash; HighTech ICT Solutions</title>
+  <style>
+    :root {
+      --navy: #0b223f;
+      --navy-2: #153963;
+      --bg: #e9eff6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #d7e1ec;
+      --accent: #1d4ed8;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(29, 78, 216, 0.12), transparent 36%),
+        var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 1rem 1.25rem;
+      border-bottom: 3px solid #16a34a;
+    }
+    .top {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+    .top a { color: #fff; text-decoration: none; font-weight: 700; font-size: .9rem; }
+    main { max-width: 720px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+    }
+    .pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: .3rem .75rem;
+      font-size: .8rem;
+      font-weight: 800;
+      margin-bottom: .6rem;
+    }
+    h1 { margin: 0 0 .35rem; font-size: 1.45rem; color: var(--navy); }
+    .sub { margin: 0 0 1.2rem; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: .8rem; }
+    @media (min-width: 600px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    label { display: block; font-size: .86rem; font-weight: 700; margin-bottom: .8rem; }
+    input, textarea {
+      width: 100%;
+      margin-top: .32rem;
+      padding: .72rem .82rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font: inherit;
+      background: #f8fafc;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .files-note { font-size: .82rem; color: var(--muted); margin-top: .35rem; }
+    .msg { min-height: 1.25em; font-size: .9rem; font-weight: 700; color: var(--err); margin-bottom: .75rem; }
+    .btn {
+      width: 100%;
+      padding: .9rem 1rem;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: .98rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <strong>Client Credentials Gate</strong>
+      <div style="display:flex;gap:1rem;">
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/index.html">Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="pill" id="servicePill">General Service</div>
+      <h1>Enter Your Details to Enter Chatroom</h1>
+      <p class="sub">Complete your credentials and any supporting photos, docs, or PDFs. As soon as you submit, you will enter the live animated chatroom with an agent.</p>
+      <div id="msg" class="msg"></div>
+
+      <form id="credForm">
+        <div class="grid-2">
+          <label>Full Name *
+            <input type="text" name="fullName" required autocomplete="name" />
+          </label>
+          <label id="idWrap">ID / Passport Number
+            <input type="text" name="idNumber" id="idInput" placeholder="Required for eCitizen, SHA, HELB, NTSA" />
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label>Phone / WhatsApp *
+            <input type="tel" name="phone" required placeholder="07xx xxx xxx" autocomplete="tel" />
+          </label>
+          <label>Email Address *
+            <input type="email" name="email" required placeholder="name@example.com" autocomplete="email" />
+          </label>
+        </div>
+
+        <label>Notes / Request Details *
+          <textarea name="notes" required placeholder="What do you need done?"></textarea>
+        </label>
+
+        <label>Attachments (Pictures, Docs, PDFs &mdash; up to 5, max 1.5 MB each)
+          <input type="file" id="fileInput" multiple accept="image/*,.pdf,.doc,.docx,.txt,.html" />
+          <div class="files-note" id="fileList">No files selected.</div>
+        </label>
+
+        <button type="submit" class="btn">Continue to Live Chatroom &rarr;</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const serviceName = params.get('service') || 'General Service';
+    document.getElementById('servicePill').textContent = serviceName;
+    document.title = `${serviceName} Credentials — HighTech ICT Solutions`;
+
+    const needsId = /ecitizen|sha|helb|ntsa/i.test(serviceName);
+    const idInput = document.getElementById('idInput');
+    const idWrap = document.getElementById('idWrap');
+    if (needsId) {
+      idInput.required = true;
+      idWrap.firstChild.textContent = 'ID / Passport Number *';
+    }
+
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    fileInput.addEventListener('change', () => {
+      const files = Array.from(fileInput.files || []);
+      fileList.textContent = files.length
+        ? files.map(f => `${f.name} (${Math.round(f.size / 1024)} KB)`).join(', ')
+        : 'No files selected.';
+    });
+
+    function readFiles(files) {
+      const picked = Array.from(files || []).slice(0, 5);
+      for (const f of picked) {
+        if (f.size > 1.5 * 1024 * 1024) throw new Error(`"${f.name}" exceeds 1.5 MB.`);
+      }
+      return Promise.all(picked.map(f => new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve({ name: f.name, type: f.type || 'application/octet-stream', size: f.size, dataUrl: r.result });
+        r.onerror = () => reject(new Error(`Could not read ${f.name}`));
+        r.readAsDataURL(f);
+      })));
+    }
+
+    (async () => {
+      const me = await fetch('/api/auth/me', { cache: 'no-store' });
+      if (!me.ok) {
+        window.location.href = `/auth.html?next=${encodeURIComponent(location.pathname + location.search)}`;
+      }
+    })();
+
+    document.getElementById('credForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('msg');
+      msgEl.textContent = '';
+      try {
+        const files = await readFiles(fileInput.files);
+        const fd = new FormData(e.target);
+        const res = await fetch('/api/requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            service: serviceName,
+            origin: document.referrer.includes("/portal/") ? "Portal Redirect" : (document.referrer.includes("index.html") ? "Landing Page" : "Dashboard Desk"),
+            fullName: fd.get('fullName'),
+            idNumber: fd.get('idNumber') || '',
+            phone: fd.get('phone'),
+            email: fd.get('email'),
+            notes: fd.get('notes'),
+            files
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { msgEl.textContent = data.error || 'Submission failed.'; return; }
+        window.location.href = `/chatroom.html?service=${encodeURIComponent(serviceName)}&order=${encodeURIComponent(data.id || '')}`;
+      } catch (err) {
+        msgEl.textContent = err.message;
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HighTech ICT Solutions &amp; Training Center</title>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --navy-2: #183b66;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ee;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1rem; }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(15,41,74,.93), rgba(24,59,102,.88)),
+                  url('/assets/ict-training.jpg') center/cover no-repeat;
+      color: #fff;
+      border-radius: 16px;
+      margin: 1rem auto;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15,41,74,.14);
+    }
+    .hero-top {
+      padding: 1.4rem 1.25rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .hero h1 { margin: 0; font-size: clamp(1.3rem, 3vw, 2.05rem); }
+    .hero p { margin: .4rem 0 0; opacity: .92; font-size: .96rem; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.28);
+      padding: .35rem .7rem;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4ade80;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .45; transform: scale(1.25); }
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .6rem;
+      background: var(--navy);
+      padding: .65rem .85rem;
+      border-top: 1px solid rgba(255,255,255,.14);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-auth { display: flex; align-items: center; gap: .45rem; flex: 0 0 auto; }
+    .nav a, .nav button {
+      color: #fff;
+      background: transparent;
+      border: 0;
+      font: inherit;
+      font-size: .88rem;
+      font-weight: 600;
+      padding: .45rem .72rem;
+      border-radius: 999px;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav a:hover, .nav a.active, .nav button:hover { background: rgba(255,255,255,.16); }
+    .nav .auth-pill { background: #fff; color: var(--navy); padding: .42rem .85rem; }
+
+    .section-head { margin: 1.4rem 0 .4rem; }
+    .section-head h2 { margin: 0; font-size: clamp(1.25rem, 2.4vw, 1.7rem); }
+    .section-head p { margin: .35rem 0 0; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .9rem;
+      margin-top: 1rem;
+    }
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; }
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+      color: inherit;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .tile:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(15,41,74,.12);
+      border-color: var(--navy-2);
+    }
+    .tile:active { transform: scale(.99); }
+    .tile img {
+      width: 100%;
+      height: 148px;
+      object-fit: cover;
+      background: #fff;
+      display: block;
+    }
+    @media (min-width: 900px) { .tile img { height: 176px; } }
+    .tile-body { padding: .85rem .95rem 1rem; display: flex; flex-direction: column; gap: .3rem; flex: 1; }
+    .tile-title { font-weight: 700; font-size: 1rem; }
+    .tile-desc { font-size: .86rem; color: var(--muted); line-height: 1.38; }
+    .tile-tab {
+      margin-top: auto;
+      padding-top: .55rem;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      margin-top: 1.25rem;
+    }
+    .panel h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
+    .panel ul { margin: 0; padding-left: 1.2rem; line-height: 1.7; }
+
+    .cta-banner {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 14px;
+      padding: 1.35rem 1.25rem;
+      margin: 1.25rem 0 2rem;
+    }
+    .cta-banner h3 { margin: 0 0 .35rem; font-size: 1.25rem; }
+    .cta-banner p { margin: 0; opacity: .9; }
+    .contact-row { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .85rem; }
+    .contact-btn {
+      display: inline-flex; align-items: center; gap: .45rem;
+      text-decoration: none; padding: .58rem .95rem; border-radius: 999px;
+      font-weight: 700; font-size: .9rem;
+    }
+    .call-btn { background: #fff; color: var(--navy); }
+    .wa-btn { background: #16a34a; color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="hero wrap">
+    <div class="hero-top">
+      <div>
+        <h1>HIGHTECH ICT SOLUTIONS &amp; TRAINING CENTER</h1>
+        <p>Technology &bull; Training &bull; Digital Services</p>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Primary">
+      <div class="nav-links" id="topTabs">
+        <a href="#services" data-target="#services" data-label="Our Services" class="active">Our Services</a>
+        <a href="#training" data-target="#training" data-label="ICT Tutorials">ICT Tutorials</a>
+        <a href="#guides" data-target="#guides" data-label="Online Guides">Online Guides</a>
+        <a href="#downloads" data-target="#downloads" data-label="Downloads">Downloads</a>
+        <a href="#revision" data-target="#revision" data-label="Revision Materials">Revision Materials</a>
+      </div>
+      <div class="nav-auth">
+        <span id="userBadge" style="font-size:.82rem;opacity:.9;white-space:nowrap;">Guest</span>
+        <a class="auth-pill" id="navAuthLink" href="auth.html">Login / Register</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="section-head" id="services">
+      <h2>Welcome to HighTech ICT Solutions</h2>
+      <p>Tap any picture tab below. Signing in or registering is required before opening a service portal.</p>
+    </div>
+
+    <section class="grid" id="mediaGrid">
+      <button type="button" class="tile" data-target="/portal/ecitizen" data-label="eCitizen Services">
+        <img src="/assets/ecitizen.jpg" alt="eCitizen Services" />
+        <span class="tile-body">
+          <span class="tile-title">eCitizen Services</span>
+          <span class="tile-desc">Online citizen applications and portal guidance.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+
+      <button type="button" class="tile" data-target="/portal/sha" data-label="SHA Services">
+        <img src="/assets/sha.jpg" alt="Social Health Authority" />
+        <span class="tile-body">
+          <span class="tile-title">SHA Services</span>
+          <span class="tile-desc">Social Health Authority registration and support.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+
+      <button type="button" class="tile" data-target="/portal/helb" data-label="HELB &amp; School Forms">
+        <img src="/assets/helb.png" alt="HELB" />
+        <span class="tile-body">
+          <span class="tile-title">HELB &amp; School Forms</span>
+          <span class="tile-desc">Higher education loans, KUCCPS, and college forms.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+
+      <button type="button" class="tile" data-target="/portal/ntsa-logo" data-label="NTSA Portal">
+        <img src="/assets/ntsa-logo.png" alt="NTSA" />
+        <span class="tile-body">
+          <span class="tile-title">NTSA Portal</span>
+          <span class="tile-desc">Transport licensing, bookings, and checks.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+
+      <button type="button" class="tile" data-target="/portal/jobs" data-label="Job Applications">
+        <img src="/assets/job-apply.jpg" alt="Job Applications" />
+        <span class="tile-body">
+          <span class="tile-title">Job Applications</span>
+          <span class="tile-desc">Online applications, cover letters, and submissions.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+
+      <button type="button" class="tile" data-target="/portal/cv-builder" data-label="CV &amp; Resume Prep">
+        <img src="/assets/cv-resume.jpg" alt="CV and Resume Templates" />
+        <span class="tile-body">
+          <span class="tile-title">CV &amp; Resume Prep</span>
+          <span class="tile-desc">Formatting, editing, and tailored job-ready CVs.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+
+      <button type="button" class="tile" id="training" data-target="/portal/training" data-label="ICT Training">
+        <img src="/assets/ict-training.jpg" alt="ICT Training" />
+        <span class="tile-body">
+          <span class="tile-title">ICT Training</span>
+          <span class="tile-desc">Practical computer skills and lab lessons.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+
+      <button type="button" class="tile" id="guides" data-target="/portal/cyber-tips" data-label="Online Guides">
+        <img src="/assets/cyber-tips.jpg" alt="Cyber Tips" />
+        <span class="tile-body">
+          <span class="tile-title">Online Guides</span>
+          <span class="tile-desc">Cyber safety tips and step-by-step walkthroughs.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+
+      <button type="button" class="tile" id="downloads" data-target="/portal/downloads" data-label="Downloads">
+        <img src="/assets/templates.jpg" alt="Templates and Downloads" />
+        <span class="tile-body">
+          <span class="tile-title">Downloads</span>
+          <span class="tile-desc">CV templates, letters, and study checklists.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+    
+      <button type="button" class="tile" id="revision-tile" data-target="/portal/revision" data-label="Revision Materials">
+        <img src="/assets/templates.jpg" alt="Revision Materials" />
+        <span class="tile-body">
+          <span class="tile-title">Revision Materials</span>
+          <span class="tile-desc">Summary notes, past papers, and exam revision packs.</span>
+          <span class="tile-tab">Open Tab (Login Required) &rarr;</span>
+        </span>
+      </button>
+    </section>
+
+        <section class="panel" id="revision">
+      <h3>Revision Materials</h3>
+      <ul>
+        <li>ICT Fundamentals &amp; Computer Basics Quick Notes</li>
+        <li>Office Suite (Word, Excel, PowerPoint) Revision Checklists</li>
+        <li>Past Practice Sets &amp; Exam Prep Summaries</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h3>Latest Articles</h3>
+      <ul>
+        <li>How to File KRA Returns</li>
+        <li>How to Create a Professional CV</li>
+        <li>10 Essential Microsoft Excel Skills</li>
+      </ul>
+    </section>
+
+    <section class="cta-banner">
+      <h3>Need Digital Assistance?</h3>
+      <p>Contact HighTech ICT Solutions for professional digital support and training.</p>
+      <div class="contact-row">
+        <a class="contact-btn call-btn" href="tel:+254768556875" aria-label="Call Desk Line 1">&#9742; Call Desk 1</a>
+        <a class="contact-btn call-btn" href="tel:+254101342082" aria-label="Call Desk Line 2">&#9742; Call Desk 2</a>
+        <a class="contact-btn wa-btn" href="https://wa.me/254768556875?text=Hello%20HighTech%20ICT%20Solutions%2C%20I%20need%20assistance." target="_blank" rel="noopener" aria-label="WhatsApp Desk Line 1">&#128172; WhatsApp 1</a>
+        <a class="contact-btn wa-btn" href="https://wa.me/254101342082?text=Hello%20HighTech%20ICT%20Solutions%2C%20I%20need%20assistance." target="_blank" rel="noopener" aria-label="WhatsApp Desk Line 2">&#128172; WhatsApp 2</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap" style="text-align:center;color:#475569;font-size:.9rem;padding:0 1rem 2.2rem;">
+    HighTech ICT Solutions &amp; Training Center
+  </footer>
+  <script>
+    (function () {
+      const badge = document.getElementById('userBadge');
+      const authLink = document.getElementById('navAuthLink');      const topTabs = Array.from(document.querySelectorAll('#topTabs a'));
+      let isAuthed = false;
+
+      function syncActiveTab() {
+        const hash = window.location.hash || '#services';
+        topTabs.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === hash));
+      }
+
+      function goAuth(target) {
+        const next = encodeURIComponent(target || 'index.html');
+        window.location.href = `auth.html?next=${next}`;
+      }
+
+      function openTarget(target) {
+        if (!target) return;
+        if (target.startsWith('#')) {
+          window.location.hash = target;
+          const el = document.querySelector(target);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        window.location.href = target;
+      }
+
+      async function checkLiveStatus() {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        try {
+          const [healthRes, meRes] = await Promise.allSettled([
+            fetch('/api/health', { cache: 'no-store', signal: ctrl.signal }),
+            fetch('/api/auth/me', { cache: 'no-store', signal: ctrl.signal })
+          ]);
+
+          if (meRes.status === 'fulfilled' && meRes.value.ok) {
+            const me = await meRes.value.json().catch(() => ({}));
+            if (me.authenticated && me.user) {
+              isAuthed = true;
+              badge.textContent = me.user;
+              authLink.textContent = 'Dashboard';
+              authLink.href = '/dashboard.html';
+            }
+          }
+        } catch (_) {        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      document.querySelectorAll('.tile[data-target]').forEach((tile) => {
+        tile.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = tile.dataset.target;
+          if (isAuthed) return openTarget(target);
+          goAuth(target);
+        });
+      });
+
+      topTabs.forEach((tab) => {
+        tab.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = tab.dataset.target || tab.getAttribute('href');
+          if (isAuthed) {
+            openTarget(target);
+            return;
+          }
+          goAuth(target);
+        });
+      });
+
+      window.addEventListener('hashchange', syncActiveTab);
+      syncActiveTab();
+      checkLiveStatus();
+    })();
+  </script>
+</body>
+</html>

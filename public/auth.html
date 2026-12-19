@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Member Access &mdash; HighTech ICT Solutions &amp; Training Center</title>
+  <style>
+    :root {
+      --navy: #0b223f;
+      --navy-2: #153963;
+      --accent: #1d4ed8;
+      --bg: #e9eff6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #d7e1ec;
+      --ok: #15803d;
+      --err: #b91c1c;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(29, 78, 216, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(11, 34, 63, 0.14), transparent 42%),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      background: rgba(11, 34, 63, 0.96);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: .9rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: .65rem; font-weight: 800; letter-spacing: .01em; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: grid; place-items: center; font-size: .9rem; font-weight: 900;
+    }
+    .back-link {
+      color: #fff; text-decoration: none; font-size: .9rem; font-weight: 700;
+      padding: .45rem .8rem; border-radius: 999px; background: rgba(255,255,255,.12);
+    }
+    .back-link:hover { background: rgba(255,255,255,.22); }
+
+    .shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+      flex: 1;
+    }
+    @media (min-width: 920px) {
+      .shell {
+        grid-template-columns: minmax(300px, .92fr) minmax(420px, 1.08fr);
+        gap: 1.75rem;
+        padding: 2.2rem 1.25rem 3rem;
+        align-items: center;
+      }
+    }
+
+    .aside-card {
+      background: linear-gradient(160deg, var(--navy), var(--navy-2));
+      color: #fff;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 18px 40px rgba(11, 34, 63, 0.18);
+    }
+    .aside-card h1 { margin: 0 0 .55rem; font-size: clamp(1.45rem, 2.8vw, 2rem); line-height: 1.15; }
+    .aside-card p { margin: 0 0 1rem; color: rgba(255,255,255,.86); line-height: 1.55; font-size: .95rem; }
+    .perks { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; gap: .6rem; font-size: .9rem; }
+    .perks li {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 12px;
+      padding: .65rem .8rem;
+    }
+    .support-tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .support-pill {
+      display: inline-flex; align-items: center; gap: .4rem;
+      text-decoration: none; font-weight: 700; font-size: .84rem;
+      padding: .5rem .82rem; border-radius: 999px;
+      background: #fff; color: var(--navy);
+    }
+    .support-pill.wa { background: #16a34a; color: #fff; }
+
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.35rem;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
+    }
+    @media (min-width: 640px) { .auth-card { padding: 1.85rem; } }
+    .dest-banner {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      border-radius: 12px;
+      padding: .6rem .85rem;
+      font-size: .85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .4rem;
+      background: #f1f5f9;
+      padding: .3rem;
+      border-radius: 12px;
+      margin-bottom: 1.15rem;
+    }
+    .tabs button {
+      padding: .62rem .4rem;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: clamp(.74rem, 2.2vw, .88rem);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .tabs button.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(11, 34, 63, 0.18);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: .75rem; }
+    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    label { display: block; font-size: .86rem; font-weight: 700; margin-bottom: .75rem; color: var(--ink); }
+    input, select {
+      width: 100%;
+      margin-top: .32rem;
+      padding: .7rem .8rem;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font: inherit;
+      background: #f8fafc;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    .pw-row { display: flex; gap: .45rem; align-items: center; margin-top: .32rem; }
+    .pw-row input { margin-top: 0; }
+    .toggle-pw {
+      padding: .68rem .8rem;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: .84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .meter { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: -.3rem 0 .75rem; }
+    .meter > i { display: block; height: 100%; width: 0%; transition: width .2s, background .2s; }
+    .btn {
+      width: 100%;
+      padding: .85rem 1rem;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: .96rem;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(11, 34, 63, 0.18);
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .msg { min-height: 1.25em; font-size: .88rem; font-weight: 700; margin-bottom: .7rem; }
+    .msg.err { color: var(--err); }
+    .msg.ok { color: var(--ok); }
+    .helper-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .8rem; font-size: .85rem; }
+    .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">HT</span>
+        <span>HighTech ICT Solutions &amp; Training Center</span>
+      </div>
+      <a class="back-link" href="index.html">&larr; Landing Page</a>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="aside-card">
+      <h1>One Account for Every Portal Tab</h1>
+      <p>Sign in or create your profile once to unlock eCitizen, SHA, HELB, NTSA, job applications, CV tools, training, and revision packs.</p>
+      <ul class="perks">
+        <li>Persistent account storage so your profile stays intact across server restarts.</li>
+        <li>Server-hashed passwords and security-question recovery.</li>
+        <li>Responsive layout tuned for both mobile screens and laptop desks.</li>
+      </ul>
+      <div class="support-tabs">
+        <a class="support-pill" href="tel:+254768556875" aria-label="Call Desk Line 1">&#9742; Desk 1</a>
+        <a class="support-pill" href="tel:+254101342082" aria-label="Call Desk Line 2">&#9742; Desk 2</a>
+        <a class="support-pill wa" href="https://wa.me/254768556875?text=Hello%20HighTech%20ICT%20Solutions%2C%20I%20need%20account%20help." target="_blank" rel="noopener" aria-label="WhatsApp Desk Line 1">&#128172; WhatsApp 1</a>
+        <a class="support-pill wa" href="https://wa.me/254101342082?text=Hello%20HighTech%20ICT%20Solutions%2C%20I%20need%20account%20help." target="_blank" rel="noopener" aria-label="WhatsApp Desk Line 2">&#128172; WhatsApp 2</a>
+      </div>
+    </aside>
+
+    <main class="auth-card">
+      <div class="dest-banner" id="destBanner">Portal Access Required</div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" id="tabLogin" class="active">Sign In</button>
+        <button type="button" id="tabRegister">Register</button>
+        <button type="button" id="tabForgot">Forgot Password</button>
+      </div>
+
+      <div id="statusMsg" class="msg" role="status"></div>
+
+      <form id="loginForm">
+        <label>Email or Username *
+          <input type="text" name="identifier" required autocomplete="username" placeholder="you@example.com or username" />
+        </label>
+        <label>Password *
+          <div class="pw-row">
+            <input type="password" name="password" required autocomplete="current-password" />
+            <button type="button" class="toggle-pw" data-toggle-pw>Show</button>
+          </div>
+        </label>
+        <div class="helper-row">
+          <span>New to HighTech?</span>
+          <button type="button" class="link-btn" id="jumpRegister">Create account</button>
+        </div>
+        <button type="submit" class="btn">Sign In &amp; Continue</button>
+      </form>
+
+      <form id="registerForm" style="display:none;">
+        <div class="grid-2">
+          <label>First Name *
+            <input type="text" name="firstName" required autocomplete="given-name" />
+          </label>
+          <label>Second Name *
+            <input type="text" name="secondName" required autocomplete="family-name" />
+          </label>
+        </div>
+
+        <label>Email or Username *
+          <input type="text" name="identifier" required autocomplete="username" placeholder="name@example.com" />
+        </label>
+
+        <div class="grid-2">
+          <label>Gender *
+            <select name="gender" required>
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </label>
+          <label>Date of Birth *
+            <div class="grid-2" style="grid-template-columns:repeat(3,1fr);gap:.45rem;margin-top:.32rem;">
+              <select id="dobDay" required aria-label="Birth Day">
+                <option value="">Day</option>
+              </select>
+              <select id="dobMonth" required aria-label="Birth Month">
+                <option value="">Month</option>
+                <option value="01">Jan</option>
+                <option value="02">Feb</option>
+                <option value="03">Mar</option>
+                <option value="04">Apr</option>
+                <option value="05">May</option>
+                <option value="06">Jun</option>
+                <option value="07">Jul</option>
+                <option value="08">Aug</option>
+                <option value="09">Sep</option>
+                <option value="10">Oct</option>
+                <option value="11">Nov</option>
+                <option value="12">Dec</option>
+              </select>
+              <select id="dobYear" required aria-label="Birth Year">
+                <option value="">Year</option>
+              </select>
+            </div>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label>Password *
+            <div class="pw-row">
+              <input type="password" name="password" id="regPassword" required minlength="8" autocomplete="new-password" />
+              <button type="button" class="toggle-pw" data-toggle-pw>Show</button>
+            </div>
+          </label>
+          <label>Confirm Password *
+            <div class="pw-row">
+              <input type="password" name="confirmPassword" required minlength="8" autocomplete="new-password" />
+              <button type="button" class="toggle-pw" data-toggle-pw>Show</button>
+            </div>
+          </label>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="pwMeterBar"></i></div>
+
+        <label>Security Question *
+          <select name="securityQuestion" required>
+            <option value="">Choose a security question</option>
+            <option value="What was the name of your primary school?">What was the name of your primary school?</option>
+            <option value="What city were you born in?">What city were you born in?</option>
+            <option value="What is your mother's maiden or middle name?">What is your mother's maiden or middle name?</option>
+            <option value="What was your first mobile phone model?">What was your first mobile phone model?</option>
+          </select>
+        </label>
+
+        <label>Security Answer *
+          <input type="text" name="securityAnswer" required autocomplete="off" placeholder="Case-insensitive answer" />
+        </label>
+
+        <button type="submit" class="btn">Create Account &amp; Continue</button>
+      </form>
+
+      <form id="forgotForm" style="display:none;">
+        <label>Account Email or Username *
+          <input type="text" name="identifier" id="forgotIdentifier" required autocomplete="username" />
+        </label>
+        <button type="button" class="toggle-pw" id="lookupQuestionBtn" style="margin-bottom:.8rem;">Load Security Question</button>
+
+        <div id="forgotQuestionBox" style="display:none;">
+          <p id="forgotQuestionText" style="font-weight:700;margin:.2rem 0 .65rem;color:var(--navy);"></p>
+          <label>Security Answer *
+            <input type="text" name="securityAnswer" required autocomplete="off" />
+          </label>
+          <div class="grid-2">
+            <label>New Password *
+              <div class="pw-row">
+                <input type="password" name="newPassword" required minlength="8" autocomplete="new-password" />
+                <button type="button" class="toggle-pw" data-toggle-pw>Show</button>
+              </div>
+            </label>
+            <label>Confirm New Password *
+              <div class="pw-row">
+                <input type="password" name="confirmNewPassword" required minlength="8" autocomplete="new-password" />
+                <button type="button" class="toggle-pw" data-toggle-pw>Show</button>
+              </div>
+            </label>
+          </div>
+          <button type="submit" class="btn">Reset Password</button>
+        </div>
+      </form>
+    </main>
+  </div>
+  <script>
+    (function () {
+      const forms = {
+        login: document.getElementById('loginForm'),
+        register: document.getElementById('registerForm'),
+        forgot: document.getElementById('forgotForm')
+      };
+      const tabs = {
+        login: document.getElementById('tabLogin'),
+        register: document.getElementById('tabRegister'),
+        forgot: document.getElementById('tabForgot')
+      };
+      const msgEl = document.getElementById('statusMsg');
+      const destBanner = document.getElementById('destBanner');
+      const regPassword = document.getElementById('regPassword');
+      const meterBar = document.getElementById('pwMeterBar');
+
+      function setMsg(text, kind = '') {
+        msgEl.textContent = text;
+        msgEl.className = 'msg ' + kind;
+      }
+
+      function switchTab(name) {
+        Object.keys(forms).forEach((k) => {
+          forms[k].style.display = k === name ? 'block' : 'none';
+          tabs[k].classList.toggle('active', k === name);
+        });
+        setMsg('');
+      }
+
+      tabs.login.onclick = () => switchTab('login');
+      tabs.register.onclick = () => switchTab('register');
+      tabs.forgot.onclick = () => switchTab('forgot');
+      document.getElementById('jumpRegister').onclick = () => switchTab('register');
+
+      document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = btn.previousElementSibling;
+          const isPw = input.type === 'password';
+          input.type = isPw ? 'text' : 'password';
+          btn.textContent = isPw ? 'Hide' : 'Show';
+        });
+      });
+
+      regPassword.addEventListener('input', () => {
+        const v = regPassword.value;
+        let score = 0;
+        if (v.length >= 8) score += 35;
+        if (/[A-Z]/.test(v)) score += 20;
+        if (/[0-9]/.test(v)) score += 20;
+        if (/[^A-Za-z0-9]/.test(v)) score += 25;
+        meterBar.style.width = score + '%';
+        meterBar.style.background = score < 55 ? '#d97706' : score < 80 ? '#2563eb' : '#16a34a';
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get('next') || 'index.html';
+      if (params.get('next')) destBanner.textContent = `Sign in or register to open: ${nextUrl}`;
+      if (params.get('mode') === 'register') switchTab('register');
+      if (params.get('mode') === 'forgot') switchTab('forgot');
+
+      forms.login.onsubmit = async (e) => {
+        e.preventDefault();
+        setMsg('');
+        const fd = new FormData(e.target);
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: fd.get('identifier'), password: fd.get('password') })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return setMsg(data.error || 'Sign in failed.', 'err');
+        setMsg('Signed in. Redirecting...', 'ok');
+        window.location.href = nextUrl;
+      };
+
+      forms.register.onsubmit = async (e) => {
+        e.preventDefault();
+        setMsg('');
+        const fd = new FormData(e.target);
+        const password = String(fd.get('password') || '');
+        const confirmPassword = String(fd.get('confirmPassword') || '');
+        if (password !== confirmPassword) return setMsg('Passwords do not match.', 'err');
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName: fd.get('firstName'),
+            secondName: fd.get('secondName'),
+            identifier: fd.get('identifier'),
+            gender: fd.get('gender'),
+            dob: `${dobYear.value}-${dobMonth.value}-${dobDay.value}`,
+            password,
+            confirmPassword,
+            securityQuestion: fd.get('securityQuestion'),
+            securityAnswer: fd.get('securityAnswer')
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return setMsg(data.error || 'Registration failed.', 'err');
+        setMsg('Account created. Redirecting...', 'ok');
+        window.location.href = nextUrl;
+      };
+
+      document.getElementById('lookupQuestionBtn').onclick = async () => {
+        const identifier = document.getElementById('forgotIdentifier').value.trim();
+        if (!identifier) return setMsg('Enter your email or username first.', 'err');
+        const res = await fetch(`/api/auth/security-question?identifier=${encodeURIComponent(identifier)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return setMsg(data.error || 'Account not found.', 'err');
+        document.getElementById('forgotQuestionText').textContent = data.securityQuestion;
+        document.getElementById('forgotQuestionBox').style.display = 'block';
+        setMsg('Answer your security question to set a new password.', 'ok');
+      };
+
+      forms.forgot.onsubmit = async (e) => {
+        e.preventDefault();
+        setMsg('');
+        const fd = new FormData(e.target);
+        const newPassword = String(fd.get('newPassword') || '');
+        const confirmNewPassword = String(fd.get('confirmNewPassword') || '');
+        if (newPassword !== confirmNewPassword) return setMsg('New passwords do not match.', 'err');
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            identifier: fd.get('identifier'),
+            securityAnswer: fd.get('securityAnswer'),
+            newPassword,
+            confirmNewPassword
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return setMsg(data.error || 'Password reset failed.', 'err');
+        setMsg('Password updated. You can sign in now.', 'ok');
+        switchTab('login');
+      };
+    })();
+  </script>
+<script>
+    (function initDobDropdowns() {
+      const dobDay = document.getElementById('dobDay');
+      const dobMonth = document.getElementById('dobMonth');
+      const dobYear = document.getElementById('dobYear');
+      if (!dobDay || !dobMonth || !dobYear) return;
+
+      const currentYear = new Date().getFullYear();
+      if (dobYear.options.length <= 1) {
+        for (let y = currentYear - 6; y >= 1930; y--) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = String(y);
+          dobYear.appendChild(opt);
+        }
+      }
+
+      function syncDays() {
+        const prev = dobDay.value;
+        const m = Number(dobMonth.value || 0);
+        const y = Number(dobYear.value || 2000);
+        const maxDays = m ? new Date(y, m, 0).getDate() : 31;
+        dobDay.innerHTML = '<option value="">Day</option>';
+        for (let d = 1; d <= maxDays; d++) {
+          const val = String(d).padStart(2, '0');
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = String(d);
+          dobDay.appendChild(opt);
+        }
+        if (prev && Number(prev) <= maxDays) dobDay.value = prev;
+      }
+
+      syncDays();
+      dobMonth.onchange = syncDays;
+      dobYear.onchange = syncDays;
+    })();
+</script>
+</body>
+</html>

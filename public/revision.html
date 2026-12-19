@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Revision Materials &mdash; HighTech ICT Solutions</title>
+  <style>
+    :root {
+      --navy: #0b223f;
+      --navy-2: #153963;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #d7e1ec;
+      --accent: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+    header { background: var(--navy); color: #fff; padding: 1rem 1.25rem; }
+    .top { max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .top a { color: #fff; text-decoration: none; font-weight: 700; font-size: .9rem; }
+    main { max-width: 980px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+    .hero {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff; border-radius: 18px; padding: 1.35rem; margin-bottom: 1.25rem;
+    }
+    .hero h1 { margin: 0 0 .35rem; font-size: clamp(1.3rem, 2.5vw, 1.8rem); }
+    .hero p { margin: 0; color: rgba(255,255,255,.88); font-size: .94rem; }
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (min-width: 720px) { .tabs-grid { grid-template-columns: repeat(2, 1fr); } }
+    .level-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 16px;
+      padding: 1.2rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .level-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(11, 34, 63, 0.12); }
+    .level-title { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
+    .level-sub { font-size: .88rem; color: var(--muted); }
+    .level-go { margin-top: .45rem; font-size: .85rem; font-weight: 800; color: var(--accent); }
+    .note { margin-top: 1rem; font-size: .86rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <strong>Revision Materials Hub</strong>
+      <div style="display:flex;gap:1rem;">
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/index.html">Landing</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Choose Your Study Level</h1>
+      <p>Tap a tab below to open the revision library configured by your administrator.</p>
+    </section>
+    <section class="tabs-grid" id="levelGrid"></section>
+    </main>
+  <script>
+    const LEVELS = [
+      { key: 'primary', label: 'KPSEA', desc: 'Grade 6 assessment notes, CBC worksheets, and prep guides.' },
+      { key: 'secondary', label: 'KJSEA', desc: 'Junior School (Grades 7–9) revision packs, rubrics, and past papers.' },
+      { key: 'colleges', label: 'Senior School', desc: 'Grade 10–12 CBE pathway notes, electives, and project guides.' },
+      { key: 'university', label: 'Colleges & University', desc: 'TVET, diploma, degree lecture packs, and repositories.' }
+    ];
+
+    (async () => {
+      const me = await fetch('/api/auth/me', { cache: 'no-store' });
+      if (!me.ok) {
+        window.location.href = '/auth.html?next=' + encodeURIComponent('/revision.html');
+        return;
+      }
+      const res = await fetch('/api/revision-links', { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      const links = data.links || {};
+      const grid = document.getElementById('levelGrid');
+
+      LEVELS.forEach((lvl) => {
+        const target = links[lvl.key] || '/dashboard.html';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'level-btn';
+        btn.innerHTML = `<span class="level-title">${lvl.label}</span><span class="level-sub">${lvl.desc}</span><span class="level-go">Open Link &rarr;</span>`;
+        btn.onclick = () => {
+          if (/^https?:\/\//i.test(target)) {
+            window.location.href = target;
+          } else {
+            window.location.href = target.startsWith('/') ? target : '/' + target;
+          }
+        };
+        grid.appendChild(btn);
+      });
+      })();
+  </script>
+</body>
+</html>

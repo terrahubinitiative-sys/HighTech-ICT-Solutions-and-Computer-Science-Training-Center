@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Chatroom &mdash; HighTech ICT Solutions</title>
+  <style>
+    :root {
+      --bg-0: #050b16;
+      --bg-1: #0b172c;
+      --panel: rgba(15, 29, 54, 0.86);
+      --border: rgba(56, 189, 248, 0.24);
+      --cyan: #38bdf8;
+      --emerald: #22c55e;
+      --amber: #f59e0b;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 36%),
+        radial-gradient(circle at 85% 80%, rgba(34, 197, 94, 0.12), transparent 40%),
+        linear-gradient(160deg, var(--bg-0), var(--bg-1));
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    header {
+      background: rgba(5, 11, 22, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: .9rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .wrap { max-width: 980px; width: 100%; margin: 0 auto; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+    .status-row { display: flex; align-items: center; gap: .55rem; font-size: .85rem; color: var(--muted); }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--emerald); animation: pulseGlow 2.1s infinite;
+    }
+    .nav-links { display: flex; gap: .55rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: #fff; text-decoration: none; font-size: .84rem; font-weight: 700;
+      padding: .42rem .78rem; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    main { flex: 1; padding: 1rem; display: flex; flex-direction: column; gap: .9rem; }
+    .stage-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: .85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+    .badge {
+      padding: .3rem .72rem; border-radius: 999px; font-size: .78rem; font-weight: 800;
+      background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid var(--border);
+    }
+    .badge.agreed { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .badge.done { background: rgba(34, 197, 94, 0.18); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+
+    .chat-shell {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .85rem;
+      min-height: 54vh;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 52vh;
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+      padding-right: .2rem;
+    }
+    .msg {
+      max-width: 82%;
+      padding: .7rem .9rem;
+      border-radius: 15px;
+      font-size: .92rem;
+      line-height: 1.42;
+      animation: msgIn .24s ease-out;
+    }
+    .msg.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.desk {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-bottom-left-radius: 4px;
+    }
+    .meta { font-size: .72rem; opacity: .78; margin-top: .25rem; }
+
+    .composer { display: flex; gap: .55rem; }
+    .composer input {
+      flex: 1; padding: .78rem .9rem; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(2, 6, 23, 0.72);
+      color: #fff; font: inherit;
+    }
+    .composer input:focus { outline: none; border-color: var(--cyan); }
+    .composer button {
+      padding: .78rem 1.15rem; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      color: #04101f; font-weight: 800; cursor: pointer;
+    }
+
+    .gate-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.1rem;
+    }
+    textarea {
+      width: 100%; min-height: 88px; border-radius: 12px; padding: .75rem;
+      border: 1px solid var(--border); background: rgba(2, 6, 23, 0.75);
+      color: #fff; font: inherit; margin: .45rem 0 .75rem;
+    }
+    .btn {
+      display: inline-block; padding: .75rem 1.15rem; border: 0; border-radius: 12px;
+      background: var(--emerald); color: #04101f; font-weight: 800; text-decoration: none; cursor: pointer;
+    }
+    .btn.locked { background: #334155; color: #94a3b8; pointer-events: none; }
+    .feedback { font-size: .88rem; font-weight: 700; margin-top: .5rem; color: #86efac; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div>
+        <strong id="roomTitle">Live Chatroom</strong>
+        <div class="status-row"><span class="dot"></span><span id="roomMeta">Connecting to agent desk...</span></div>
+      </div>
+      <div class="nav-links">
+        <a href="/service.html">Edit Credentials</a>
+        <a href="/dashboard.html">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stage-bar">
+      <div>
+        <div style="font-size:.82rem;color:var(--muted);">Client Profile</div>
+        <div id="clientSummary" style="font-weight:700;">Loading...</div>
+      </div>
+      <span id="stageBadge" class="badge">Chatting</span>
+    </section>
+
+    <section class="chat-shell">
+      <div class="messages" id="messages">Loading thread...</div>
+      <form class="composer" id="chatForm">
+        <label style="display:inline-flex;align-items:center;padding:0 .85rem;border-radius:12px;border:1px solid var(--border);background:rgba(56,189,248,.14);color:#fff;font-weight:800;cursor:pointer;">
+          + Media
+          <input type="file" id="chatMediaInput" multiple accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.html,text/html,application/pdf" style="display:none;" />
+        </label>
+        <input type="text" id="chatInput" placeholder="Message or attach audio/video/photo..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <section class="gate-card" id="mpesaCard" style="display:none;">
+      <h3 style="margin:0 0 .35rem;">Agent Agreed &mdash; Submit M-Pesa Confirmation</h3>
+      <p style="margin:0;color:var(--muted);font-size:.88rem;">Paste your M-Pesa payment message below. Admin will verify payment and release your file.</p>
+      <form id="mpesaForm">
+        <textarea id="mpesaInput" required placeholder="e.g. QAB123XYZ Confirmed. Ksh 500.00 sent to..."></textarea>
+        <button type="submit" class="btn">Submit M-Pesa Message</button>
+      </form>
+      <div class="feedback" id="mpesaFeedback"></div>
+    </section>
+
+    <section class="gate-card" id="deliveryCard" style="display:none;">
+      <h3 style="margin:0 0 .35rem;">Deliverable Status</h3>
+      <p id="deliveryText" style="margin:0 0 .75rem;color:var(--muted);font-size:.88rem;"></p>
+      <a id="downloadBtn" class="btn locked">Download Locked</a>
+    </section>
+  </main>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const serviceName = params.get('service') || 'General Service';
+    const orderId = params.get('order') || '';
+    document.getElementById('roomTitle').textContent = `${serviceName} — Chatroom`;
+
+    let me = null;
+    let currentOrder = null;
+
+    async function refreshOrder() {
+      const res = await fetch('/api/requests', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const rows = Array.isArray(data.requests) ? data.requests : [];
+      currentOrder = (orderId && rows.find(r => r.id === orderId)) || rows.find(r => r.service === serviceName) || rows[0] || null;
+      if (!currentOrder) return;
+
+      document.getElementById('clientSummary').textContent =
+        `${currentOrder.fullName} • ${currentOrder.phone} • ${currentOrder.email || ''}${currentOrder.idNumber ? ' • ID: ' + currentOrder.idNumber : ''}`;
+
+      const badge = document.getElementById('stageBadge');
+      const mpesaCard = document.getElementById('mpesaCard');
+      const deliveryCard = document.getElementById('deliveryCard');
+      const dlBtn = document.getElementById('downloadBtn');
+      const dlText = document.getElementById('deliveryText');
+
+      badge.textContent = currentOrder.status || currentOrder.stage || 'Chatting';
+      badge.className = 'badge';
+
+      if (currentOrder.stage === 'agreed' || currentOrder.stage === 'payment_submitted') {
+        badge.classList.add('agreed');
+        mpesaCard.style.display = 'block';
+        deliveryCard.style.display = 'none';
+      } else if (currentOrder.stage === 'completed') {
+        badge.classList.add('done');
+        mpesaCard.style.display = 'none';
+        deliveryCard.style.display = 'block';
+        if (currentOrder.paymentApproved && currentOrder.downloadEnabled && currentOrder.deliverable) {
+          dlText.textContent = `Payment confirmed. File ready: ${currentOrder.deliverable.name}`;
+          dlBtn.textContent = `Download ${currentOrder.deliverable.name}`;
+          dlBtn.href = `/api/requests/${encodeURIComponent(currentOrder.id)}/download`;
+          dlBtn.className = 'btn';
+        } else {
+          dlText.textContent = 'Payment recorded, but the admin has not turned on the download button yet.';
+          dlBtn.textContent = 'Download Locked';
+          dlBtn.removeAttribute('href');
+          dlBtn.className = 'btn locked';
+        }
+      } else {
+        mpesaCard.style.display = 'none';
+        deliveryCard.style.display = 'none';
+      }
+    }
+
+    async function refreshChat() {
+      const res = await fetch(`/api/chat?service=${encodeURIComponent(serviceName)}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const { messages = [] } = await res.json();
+      const box = document.getElementById('messages');
+      if (!messages.length) {
+        box.innerHTML = '<div style="color:var(--muted);font-size:.88rem;">Connected. Send your first message to start with an agent.</div>';
+        return;
+      }
+      box.innerHTML = messages.map(m => {
+        const isMe = me && m.sender === me.user;
+        return `<div class="msg ${isMe ? 'me' : 'desk'}"><div>${m.text}</div>${renderClientAtts(m.attachments)}<div class="meta">${m.sender} • ${new Date(m.createdAt).toLocaleTimeString()}</div></div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    
+      function readClientMedia(files) {
+        return Promise.all(Array.from(files || []).slice(0, 5).map(f => new Promise((res, rej) => {
+          if (f.size > 4.5 * 1024 * 1024) return rej(new Error(f.name + ' exceeds 4.5 MB limit.'));
+          const r = new FileReader();
+          r.onload = () => res({ name: f.name, type: f.type || 'application/octet-stream', dataUrl: r.result });
+          r.onerror = rej;
+          r.readAsDataURL(f);
+        })));
+      }
+      function renderClientAtts(atts) {
+        if (!Array.isArray(atts) || !atts.length) return '';
+        return '<div style="margin-top:.4rem;display:flex;flex-direction:column;gap:.35rem;">' + atts.map(a => {
+          if ((a.type || '').startsWith('image/')) return '<img src="' + a.dataUrl + '" style="max-width:100%;border-radius:10px;max-height:220px;" />';
+          if ((a.type || '').startsWith('audio/')) return '<audio controls src="' + a.dataUrl + '" style="width:100%;"></audio>';
+          if ((a.type || '').startsWith('video/')) return '<video controls src="' + a.dataUrl + '" style="max-width:100%;border-radius:10px;max-height:240px;"></video>';
+          return '<a href="' + a.dataUrl + '" download="' + a.name + '" style="color:#fff;font-size:.82rem;font-weight:700;">Download ' + a.name + '</a>';
+        }).join('') + '</div>';
+      }
+    
+    document.getElementById('chatForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      const mediaInp = document.getElementById('chatMediaInput');
+      let attachments = [];
+      try { attachments = await readClientMedia(mediaInp.files); } catch (err) { alert(err.message); return; }
+      if (!text && !attachments.length) return;
+      const res = await fetch('/api/chat', { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId, service: serviceName, text, attachments })
+      });
+      if (res.ok) { input.value = ''; mediaInp.value = ''; await refreshChat(); }
+    };
+
+    document.getElementById('mpesaForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentOrder) return;
+      const message = document.getElementById('mpesaInput').value.trim();
+      const res = await fetch(`/api/requests/${encodeURIComponent(currentOrder.id)}/mpesa`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message })
+      });
+      const fb = document.getElementById('mpesaFeedback');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        fb.style.color = '#fca5a5';
+        fb.textContent = err.error || 'Could not submit M-Pesa message.';
+        return;
+      }
+      fb.style.color = '#86efac';
+      fb.textContent = 'M-Pesa message submitted for admin verification.';
+      await refreshOrder();
+    };
+
+    (async () => {
+      const meRes = await fetch('/api/auth/me', { cache: 'no-store' });
+      if (!meRes.ok) {
+        window.location.href = `/auth.html?next=${encodeURIComponent(location.pathname + location.search)}`;
+        return;
+      }
+      me = await meRes.json();
+      document.getElementById('roomMeta').textContent = `Signed in as ${me.user} • Live sync active`;
+      await refreshOrder();
+      await refreshChat();
+      setInterval(() => { refreshOrder(); refreshChat(); }, 3500);
+    })();
+  </script>
+
+
+<script>
+(() => {
+  if (window.__htWhatsAppSyncInstalled) return;
+  window.__htWhatsAppSyncInstalled = true;
+
+  const params = new URLSearchParams(location.search);
+  const serviceName = params.get('service') || 'General Service';
+  const orderId = params.get('order') || '';
+
+  const logEl = document.getElementById('chatLog') || document.querySelector('.chat-log, #messages, #chatMessages');
+  const formEl = document.getElementById('chatForm') || document.querySelector('form.chat-form, form');
+  const inputEl = document.getElementById('chatInput') || formEl?.querySelector('input[type="text"]');
+  const mediaEl = document.getElementById('chatMediaInput') || formEl?.querySelector('input[type="file"]');
+  if (!logEl) return;
+
+  let lastSig = '';
+  let inFlight = false;
+  let lastRenderedCount = 0;
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function renderAtts(atts) {
+    if (!Array.isArray(atts) || !atts.length) return '';
+    return '<div style="margin-top:.45rem;display:flex;flex-direction:column;gap:.4rem;">' + atts.map(a => {
+      const url = esc(a.dataUrl || '');
+      const name = esc(a.name || 'file');
+      const t = a.type || '';
+      if (t.startsWith('image/')) return '<img src="' + url + '" alt="' + name + '" loading="lazy" style="max-width:100%;border-radius:10px;max-height:240px;object-fit:contain;" />';
+      if (t.startsWith('audio/')) return '<audio controls preload="metadata" src="' + url + '" style="width:100%;"></audio>';
+      if (t.startsWith('video/')) return '<video controls preload="metadata" playsinline src="' + url + '" style="max-width:100%;border-radius:10px;max-height:260px;"></video>';
+      return '<a href="' + url + '" download="' + name + '" style="color:#bae6fd;font-size:.82rem;font-weight:700;">Download ' + name + '</a>';
+    }).join('') + '</div>';
+  }
+
+  function computeSig(msgs) {
+    if (!msgs.length) return 'empty';
+    const last = msgs[msgs.length - 1];
+    return msgs.length + ':' + (last.id || '') + ':' + (last.createdAt || '');
+  }
+
+  function isPlayingMedia() {
+    return Array.from(logEl.querySelectorAll('video, audio')).some(el => !el.paused && !el.ended);
+  }
+
+  function paintMessages(msgs, forceScroll) {
+    const nearBottom = (logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight) < 140;
+    const frag = document.createDocumentFragment();
+
+    msgs.forEach(m => {
+      const isMe = m.role !== 'admin';
+      const wrap = document.createElement('div');
+      wrap.className = 'msg ' + (isMe ? 'me' : 'desk');
+      const timeTxt = m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+      wrap.innerHTML =
+        '<div>' + esc(m.text || '') + '</div>' +
+        renderAtts(m.attachments) +
+        '<div class="meta">' + esc(m.sender || (isMe ? 'Client' : 'Agent')) + (timeTxt ? ' • ' + timeTxt : '') + (isMe ? ' • ✓✓' : '') + '</div>';
+      frag.appendChild(wrap);
+    });
+
+    logEl.replaceChildren(frag);
+    if (forceScroll || nearBottom || msgs.length > lastRenderedCount) {
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    lastRenderedCount = msgs.length;
+  }
+
+  async function syncChat(forceScroll = false) {
+    if (inFlight) return;
+    if (isPlayingMedia() && !forceScroll) return;
+    inFlight = true;
+    try {
+      const q = 'orderId=' + encodeURIComponent(orderId) + '&service=' + encodeURIComponent(serviceName);
+      const r = await fetch('/api/chat?' + q, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined });
+      if (!r.ok) return;
+      const data = await r.json().catch(() => ({}));
+      const cacheKey = "ht_chat_cache_" + (orderId || serviceName);
+      let msgs = Array.isArray(data.messages) ? data.messages : [];
+      if (msgs.length) { try { sessionStorage.setItem(cacheKey, JSON.stringify(msgs)); } catch (_) {} }
+      else { try { const cached = JSON.parse(sessionStorage.getItem(cacheKey) || "[]"); if (cached.length) msgs = cached; } catch (_) {} }
+      // Never wipe existing messages on an accidental empty response
+      if (!msgs.length && lastRenderedCount > 0) return;
+
+      const sig = computeSig(msgs);
+      if (sig === lastSig && !forceScroll) return;
+      lastSig = sig;
+
+      if (!msgs.length) {
+        logEl.innerHTML = '<div style="color:#94a3b8;font-size:.9rem;">Connected. Send your first message to start with an agent.</div>';
+        return;
+      }
+      paintMessages(msgs, forceScroll);
+    } finally {
+      inFlight = false;
+    }
+  }
+
+  function readFiles(files) {
+    return Promise.all(Array.from(files || []).slice(0, 5).map(f => new Promise((res, rej) => {
+      if (f.size > 4.5 * 1024 * 1024) return rej(new Error(f.name + ' exceeds 11 MB limit.'));
+      const r = new FileReader();
+      r.onload = () => res({ name: f.name, type: f.type || 'application/octet-stream', dataUrl: r.result });
+      r.onerror = () => rej(new Error('Could not read ' + f.name));
+      r.readAsDataURL(f);
+    })));
+  }
+
+  if (formEl) {
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const btn = formEl.querySelector('button[type="submit"]');
+      const text = (inputEl?.value || '').trim();
+      let attachments = [];
+      try { attachments = await readFiles(mediaEl?.files); } catch (err) { alert(err.message); return; }
+      if (!text && !attachments.length) return;
+
+      const temp = document.createElement('div');
+      temp.className = 'msg me';
+      temp.innerHTML = '<div>' + esc(text || (attachments[0]?.name || 'Media')) + '</div><div class="meta">Sending...</div>';
+      logEl.appendChild(temp);
+      logEl.scrollTop = logEl.scrollHeight;
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+      try {
+        const r = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId, service: serviceName, text, attachments })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { temp.querySelector('.meta').textContent = d.error || 'Failed'; return; }
+        if (inputEl) inputEl.value = '';
+        if (mediaEl) mediaEl.value = '';
+        await syncChat(true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Send'; }
+      }
+    }, true);
+  }
+
+  syncChat(true);
+  setInterval(() => syncChat(false), 4500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncChat(false); });
+})();
+</script>
+
+</body>
+</html>

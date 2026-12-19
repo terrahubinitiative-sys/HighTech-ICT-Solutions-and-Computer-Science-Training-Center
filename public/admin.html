@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Desk &mdash; HighTech ICT Solutions</title>
+  <style>
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#eef2f7; color:#0f172a; }
+    header { background:#0b223f; color:#fff; padding:1rem; }
+    .wrap { max-width:1120px; margin:0 auto; padding:1.25rem 1rem 3rem; }
+    .card { background:#fff; border:1px solid #d7e1ec; border-radius:14px; padding:1.15rem; margin-bottom:1rem; }
+    input, button, label { font:inherit; }
+    input[type="text"], input[type="password"] { padding:.6rem .75rem; border:1px solid #cbd5e1; border-radius:9px; margin-right:.4rem; }
+    button { padding:.58rem .9rem; border:0; border-radius:9px; background:#0b223f; color:#fff; font-weight:700; cursor:pointer; }
+    button.ok { background:#16a34a; }
+    .row-head { display:flex; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+    .mpesa { background:#f8fafc; border:1px dashed #94a3b8; padding:.65rem; border-radius:9px; margin:.6rem 0; font-size:.9rem; }
+    .controls { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-top:.65rem; }
+  </style>
+</head>
+<body>
+  <header><div class="wrap" style="padding:0;"><strong>HighTech Admin Desk</strong></div></header>
+  <main class="wrap">
+    <section class="card" id="loginCard">
+      <h2 style="margin:0 0 .6rem;">Admin Sign In</h2>
+      <form id="adminLogin">
+        <input type="text" id="adminName" placeholder="Admin Name" required />
+        <input type="password" id="adminPass" placeholder="Password" required />
+        <button type="submit">Sign In</button>
+      </form>
+    </section>
+    
+    <section class="card" id="revisionCard" style="display:none;">
+      <h2 style="margin:0 0 .5rem;">Revision Materials Links</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.6rem;">
+        <input type="text" id="revPrimary" placeholder="KPSEA URL" />
+        <input type="text" id="revSecondary" placeholder="KJSEA URL" />
+        <input type="text" id="revColleges" placeholder="Senior School URL" />
+        <input type="text" id="revUniversity" placeholder="Colleges & University URL" />
+      </div>
+      <button type="button" class="ok" style="margin-top:.7rem;" id="saveRevLinks">Save Revision Links</button>
+      <span id="revMsg" style="margin-left:.6rem;font-weight:700;color:#16a34a;"></span>
+    </section>
+  
+    <div id="ordersList"></div>
+  </main>
+  <script>
+    const toDataUrl = (file) => new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res({ name: file.name, type: file.type, dataUrl: r.result });
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+
+    async function loadOrders() {
+      const res = await fetch('/api/admin/orders', { cache: 'no-store' });
+      if (!res.ok) return;
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('revisionCard').style.display = 'block';
+      loadRevLinks();
+      const { orders = [] } = await res.json();
+      const list = document.getElementById('ordersList');
+      list.innerHTML = orders.map(o => `
+        <article class="card" data-id="${o.id}">
+          <div class="row-head">
+            <div><strong>${o.service}</strong> &mdash; ${o.fullName} (${o.phone})</div>
+            <strong>${o.status || o.stage}</strong>
+          </div>
+          <div style="color:#475569;font-size:.88rem;margin-top:.25rem;">${o.notes || ''}</div>
+          <div class="mpesa"><strong>M-Pesa Proof:</strong> ${o.mpesaMessage || 'Not submitted yet'}</div>
+          <div class="controls">
+            <button type="button" class="ok" onclick="agreeOrder('${o.id}')">Agreed</button>
+            <label><input type="checkbox" class="pay-ok" ${o.paymentApproved ? 'checked' : ''}/> Accept Payment</label>
+            <label><input type="checkbox" class="dl-on" ${o.downloadEnabled ? 'checked' : ''}/> Download Button ON</label>
+            <input type="file" class="file-up" accept=".pdf,.doc,.docx,.html,text/html,application/pdf" />
+            <button type="button" onclick="saveDelivery('${o.id}')">Save &amp; Push</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.agreeOrder = async (id) => {
+      await fetch('/api/admin/orders/' + encodeURIComponent(id) + '/agree', { method: 'POST' });
+      
+      async function loadRevLinks() {
+        const r = await fetch('/api/revision-links', { cache: 'no-store' });
+        if (!r.ok) return;
+        const { links = {} } = await r.json();
+        document.getElementById('revPrimary').value = links.primary || '';
+        document.getElementById('revSecondary').value = links.secondary || '';
+        document.getElementById('revColleges').value = links.colleges || '';
+        document.getElementById('revUniversity').value = links.university || '';
+      }
+      document.getElementById('saveRevLinks').onclick = async () => {
+        const r = await fetch('/api/admin/revision-links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            links: {
+              primary: document.getElementById('revPrimary').value.trim(),
+              secondary: document.getElementById('revSecondary').value.trim(),
+              colleges: document.getElementById('revColleges').value.trim(),
+              university: document.getElementById('revUniversity').value.trim()
+            }
+          })
+        });
+        document.getElementById('revMsg').textContent = r.ok ? 'Saved!' : 'Error saving';
+      };
+    
+    loadOrders();
+    };
+
+    window.saveDelivery = async (id) => {
+      const card = document.querySelector(`[data-id="${id}"]`);
+      const paymentApproved = card.querySelector('.pay-ok').checked;
+      const downloadEnabled = card.querySelector('.dl-on').checked;
+      const file = card.querySelector('.file-up').files[0];
+      const deliverable = file ? await toDataUrl(file) : null;
+      await fetch('/api/admin/orders/' + encodeURIComponent(id) + '/deliver', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentApproved, downloadEnabled, deliverable })
+      });
+      loadOrders();
+    };
+
+    document.getElementById('adminLogin').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('adminName').value,
+          password: document.getElementById('adminPass').value
+        })
+      });
+      if (res.ok) loadOrders();
+    };
+
+    loadOrders();
+  </script>
+</body>
+</html>

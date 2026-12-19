@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Inbox &mdash; HighTech ICT Solutions</title>
+  <style>
+    :root {
+      --bg-0: #040914; --bg-1: #091428; --panel: rgba(11, 24, 48, 0.9);
+      --panel-2: rgba(15, 34, 66, 0.96); --border: rgba(56, 189, 248, 0.25);
+      --cyan: #38bdf8; --emerald: #22c55e; --amber: #f59e0b; --crimson: #fb7185;
+      --ink: #e2e8f0; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 12% 10%, rgba(56,189,248,.16), transparent 36%),
+                  radial-gradient(circle at 88% 85%, rgba(34,197,94,.12), transparent 40%),
+                  linear-gradient(160deg, var(--bg-0), var(--bg-1));
+    }
+    @keyframes pulseRing { 0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.6)} 50%{box-shadow:0 0 0 7px rgba(34,197,94,0)} }
+    @keyframes alarmFlash { 0%,100%{border-color:var(--crimson)} 50%{border-color:var(--amber)} }
+    header { position:sticky; top:0; z-index:20; backdrop-filter:blur(14px); background:rgba(4,9,20,.92); border-bottom:1px solid var(--border); padding:.95rem 1.15rem; }
+    .top { max-width:1040px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:.65rem; font-weight:800; }
+    .dot { width:10px; height:10px; border-radius:50%; background:var(--emerald); animation:pulseRing 2.2s infinite; }
+    .nav { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .nav a { color:var(--ink); text-decoration:none; font-size:.84rem; font-weight:700; padding:.42rem .78rem; border-radius:999px; border:1px solid var(--border); background:rgba(56,189,248,.1); }
+    .wrap { max-width:1040px; margin:0 auto; padding:1.15rem 1rem 4rem; }
+    .tabs { display:flex; gap:.55rem; flex-wrap:wrap; margin-bottom:1rem; }
+    .tab-btn { padding:.6rem 1rem; border-radius:12px; border:1px solid var(--border); background:var(--panel); color:var(--ink); font-weight:800; cursor:pointer; }
+    .tab-btn.active { background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border-color:transparent; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:18px; overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.35); }
+    .notif-row {
+      display:flex; align-items:flex-start; gap:.85rem; padding:.95rem 1.05rem;
+      border-bottom:1px solid rgba(148,163,184,.14); cursor:pointer; transition:background .15s ease;
+    }
+    .notif-row:last-child { border-bottom:0; }
+    .notif-row:hover { background:rgba(56,189,248,.1); }
+    .notif-row.unread { background:rgba(2,132,199,.14); }
+    .avatar {
+      width:46px; height:46px; border-radius:50%; flex:0 0 46px;
+      display:grid; place-items:center; font-weight:900; font-size:1rem; color:#041224;
+      background:linear-gradient(135deg,#38bdf8,#22c55e);
+    }
+    .notif-body { flex:1; min-width:0; }
+    .notif-title { font-size:.95rem; line-height:1.35; }
+    .notif-meta { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:.32rem; font-size:.78rem; color:var(--muted); }
+    .origin-pill { padding:.16rem .52rem; border-radius:999px; background:rgba(34,197,94,.16); color:#86efac; font-weight:700; }
+    .stage-pill { padding:.16rem .52rem; border-radius:999px; background:rgba(56,189,248,.16); color:var(--cyan); font-weight:700; }
+    .unread-dot { width:10px; height:10px; border-radius:50%; background:var(--cyan); margin-top:1rem; flex:0 0 10px; }
+
+    .drawer-backdrop {
+      position:fixed; inset:0; z-index:50; background:rgba(2,6,23,.78); backdrop-filter:blur(6px);
+      display:none; justify-content:flex-end;
+    }
+    .drawer {
+      width:min(540px, 100%); height:100%; background:var(--panel-2); border-left:1px solid var(--border);
+      padding:1.1rem; display:flex; flex-direction:column; gap:.8rem; overflow-y:auto;
+    }
+    .chat-box { flex:1; min-height:220px; max-height:320px; overflow-y:auto; background:rgba(2,6,23,.72); border:1px solid var(--border); border-radius:14px; padding:.75rem; display:flex; flex-direction:column; gap:.5rem; }
+    .bubble { max-width:84%; padding:.6rem .8rem; border-radius:12px; font-size:.88rem; }
+    .bubble.admin { align-self:flex-end; background:#0284c7; color:#fff; }
+    .bubble.client { align-self:flex-start; background:#1e293b; color:#e2e8f0; }
+    input[type="text"], input[type="password"] { width:100%; padding:.65rem .8rem; border-radius:11px; border:1px solid var(--border); background:rgba(2,6,23,.75); color:#fff; }
+    button { padding:.58rem .9rem; border:0; border-radius:10px; background:#0284c7; color:#fff; font-weight:800; cursor:pointer; }
+    button.ok { background:#16a34a; color:#04120a; }
+    button.warn { background:#e11d48; }
+    button.ghost { background:rgba(56,189,248,.14); border:1px solid var(--border); }
+    .row-inline { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+    .mpesa { background:rgba(2,6,23,.65); border:1px dashed var(--border); padding:.65rem .75rem; border-radius:11px; font-size:.86rem; white-space:pre-wrap; }
+    .alarm-popup {
+      position:fixed; right:1rem; bottom:1rem; z-index:90; max-width:380px; width:calc(100% - 2rem);
+      background:#0b1326; border:2px solid var(--crimson); border-radius:16px; padding:.95rem 1rem;
+      display:none; animation:alarmFlash 1.1s infinite;
+    }
+    .grid-2 { display:grid; grid-template-columns:1fr; gap:.65rem; padding:1.1rem; }
+    @media (min-width:720px){ .grid-2{ grid-template-columns:repeat(2,1fr); } }
+  
+    @keyframes drawerSlide { from { transform: translateX(28px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes bubblePop { from { transform: translateY(8px) scale(.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+    @keyframes borderSweep { 0%,100% { border-color: rgba(56,189,248,.35); } 50% { border-color: rgba(34,197,94,.65); } }
+    .drawer {
+      animation: drawerSlide .24s cubic-bezier(.16,1,.3,1);
+      background: linear-gradient(180deg, rgba(10,23,46,.98), rgba(5,12,26,.99));
+      box-shadow: -18px 0 48px rgba(0,0,0,.55);
+    }
+    .drawer-head {
+      display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem;
+      padding-bottom:.75rem; border-bottom:1px solid rgba(56,189,248,.22);
+    }
+    .live-pill {
+      display:inline-flex; align-items:center; gap:.38rem; font-size:.72rem; font-weight:800;
+      padding:.22rem .6rem; border-radius:999px; background:rgba(34,197,94,.14); color:#86efac;
+      border:1px solid rgba(34,197,94,.35); margin-bottom:.35rem;
+    }
+    .ctrl-grid { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; }
+    .toggle-chip {
+      display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+      padding:.62rem .78rem; border-radius:12px; cursor:pointer; font-size:.84rem; font-weight:700;
+      background:rgba(15,34,66,.75); border:1px solid rgba(56,189,248,.25); transition:.18s ease;
+    }
+    .toggle-chip input { accent-color:#22c55e; width:16px; height:16px; }
+    .file-drop {
+      display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap;
+      padding:.65rem .8rem; border-radius:12px; border:1px dashed rgba(56,189,248,.45);
+      background:rgba(2,6,23,.55); font-size:.83rem; color:var(--muted);
+    }
+    .file-drop input[type="file"] { display:none; }
+    .quick-chips { display:flex; gap:.4rem; flex-wrap:wrap; }
+    .q-chip {
+      padding:.34rem .68rem; border-radius:999px; font-size:.76rem; font-weight:700;
+      background:rgba(56,189,248,.12); color:#7dd3fc; border:1px solid rgba(56,189,248,.3);
+      cursor:pointer; transition:transform .12s ease, background .15s ease;
+    }
+    .q-chip:hover { background:rgba(56,189,248,.24); transform:translateY(-1px); }
+    .chat-box {
+      animation: borderSweep 3.2s infinite ease-in-out;
+      background: radial-gradient(circle at top right, rgba(56,189,248,.08), transparent 45%), rgba(2,6,23,.82);
+    }
+    .bubble { animation: bubblePop .2s ease-out; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+    .bubble.admin {
+      background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff; border-bottom-right-radius:4px;
+    }
+    .bubble.client {
+      background:linear-gradient(135deg,#1e293b,#0f172a); border:1px solid rgba(148,163,184,.22); border-bottom-left-radius:4px;
+    }
+    .action-bar { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .action-bar button { flex:1; min-width:120px; transition:transform .12s ease, filter .15s ease; }
+    .action-bar button:active { transform:scale(.97); }
+    .drawer-toast {
+      position:sticky; bottom:0; text-align:center; font-size:.82rem; font-weight:800;
+      color:#86efac; background:rgba(20,83,45,.92); border:1px solid rgba(34,197,94,.45);
+      padding:.45rem .7rem; border-radius:10px; display:none;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand"><span class="dot"></span><span>HIGHTECH ADMIN INBOX // 2026</span></div>
+      <div class="nav">
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/revision.html">Revision Hub</a>
+        <a href="/index.html">Landing</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" id="loginCard" style="padding:1.2rem;">
+      <h2 style="margin:0 0 .5rem;">Admin Sign In</h2>
+      <form id="adminLogin" class="row-inline">
+        <input type="text" id="adminName" placeholder="Admin Name" required style="max-width:240px;" />
+        <input type="password" id="adminPass" placeholder="Password" required style="max-width:240px;" />
+        <button type="submit" class="ok">Unlock Inbox</button>
+      </form>
+      <div id="loginErr" style="color:var(--crimson);font-weight:700;margin-top:.5rem;"></div>
+    </section>
+
+    <div id="deckShell" style="display:none;">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="ordersTab">Notifications (All Orders)</button>
+        <button type="button" class="tab-btn" data-tab="revisionTab">Revision Links</button>
+        <button type="button" class="tab-btn" data-tab="coAdminsTab" id="coAdminsTabBtn" style="display:none;">Co-Admins</button>
+        <button type="button" class="ghost" id="alarmToggleBtn">Alarm: ON</button>
+        <button type="button" class="ghost" id="testAlarmBtn">Test Alarm</button>
+      </div>
+
+      <section class="card" id="ordersTab">
+        <div id="ordersList">Loading notifications...</div>
+      </section>
+
+      <section class="card" id="revisionTab" style="display:none;">
+        <div class="grid-2">
+          <input type="text" id="revPrimary" placeholder="KPSEA URL" />
+          <input type="text" id="revSecondary" placeholder="KJSEA URL" />
+          <input type="text" id="revColleges" placeholder="Senior School URL" />
+          <input type="text" id="revUniversity" placeholder="Colleges & University URL" />
+        </div>
+        <div class="row-inline" style="padding:0 1.1rem 1.1rem;">
+          <button type="button" class="ok" id="saveRevLinks">Save Revision Links</button>
+          <span id="revMsg" style="color:#86efac;font-weight:700;"></span>
+        </div>
+      </section>
+    
+      <section class="card" id="coAdminsTab" style="display:none;">
+        <div style="padding:1.1rem;border-bottom:1px solid var(--border);">
+          <h3 style="margin:0 0 .6rem;">Add Co-Admin</h3>
+          <form id="addCoAdminForm" class="row-inline">
+            <input type="text" id="caName" placeholder="Co-Admin Name" required style="max-width:220px;" />
+            <input type="password" id="caPass" placeholder="Password (min 4 chars)" required style="max-width:220px;" />
+            <button type="submit" class="ok">Add Co-Admin</button>
+          </form>
+          <div id="caMsg" style="margin-top:.45rem;font-size:.86rem;color:#86efac;"></div>
+        </div>
+        <div id="coAdminsList" style="padding:1rem;">Loading co-admins...</div>
+      </section>
+  
+    </div>
+  </main>
+
+    <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div class="live-pill"><span class="dot" style="width:7px;height:7px;"></span>LIVE ORDER ROOM</div>
+          <div style="font-size:1.05rem;font-weight:900;" id="drawerTitle">Order Chatroom</div>
+          <div id="drawerSub" style="font-size:.8rem;color:var(--muted);margin-top:.15rem;"></div>
+        </div>
+        <button type="button" class="ghost" id="closeDrawerBtn">Close</button>
+      </div>
+
+      <div class="mpesa" id="drawerMpesa">M-Pesa Proof: Not submitted yet</div>
+
+      <div class="ctrl-grid">
+        <label class="toggle-chip"><span>Accept Payment</span><input type="checkbox" id="drawerPayOk" /></label>
+        <label class="toggle-chip"><span>Download ON</span><input type="checkbox" id="drawerDlOn" /></label>
+      </div>
+
+      <div class="file-drop">
+        <span id="drawerFileName">PDF, DOC, DOCX, or HTML</span>
+        <label class="ghost" style="padding:.42rem .75rem;border-radius:9px;cursor:pointer;font-size:.8rem;font-weight:800;">
+          Choose File
+          <input type="file" id="drawerFile" accept=".pdf,.doc,.docx,.html,text/html,application/pdf" />
+        </label>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" class="ok" id="drawerAgreeBtn">&#10003; Agreed</button>
+        <button type="button" id="drawerSaveBtn">&#8679; Save &amp; Push</button>
+      </div>
+
+      <div class="quick-chips" id="quickChips">
+        <button type="button" class="q-chip" data-msg="Karibu! Share your details so we can proceed.">Karibu</button>
+        <button type="button" class="q-chip" data-msg="Terms agreed. Please pay and paste your M-Pesa message.">Pay Prompt</button>
+        <button type="button" class="q-chip" data-msg="Payment confirmed. Preparing your document now.">Confirmed</button>
+        <button type="button" class="q-chip" data-msg="Your file is uploaded and ready for download.">File Ready</button>
+      </div>
+
+      <div class="chat-box" id="drawerChatLog"></div>
+
+      <div id="drawerMediaPreview" style="font-size:.78rem;color:#7dd3fc;display:none;"></div>
+      <form class="row-inline" id="drawerChatForm" style="flex-wrap:nowrap;">
+        <label class="ghost" style="padding:.58rem .72rem;border-radius:10px;cursor:pointer;flex:0 0 auto;font-size:.82rem;">
+          + Media
+          <input type="file" id="drawerMediaInput" multiple accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.html,text/html,application/pdf" style="display:none;" />
+        </label>
+        <input type="text" id="drawerChatInput" placeholder="Message or attach audio/video/photo..." />
+        <button type="submit" class="ok" style="flex:0 0 auto;">Send</button>
+      </form>
+      <div class="drawer-toast" id="drawerToast"></div>
+    </aside>
+  </div>
+
+  <div class="alarm-popup" id="alarmPopup">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;">
+      <strong style="color:#fda4af;">NEW CHATROOM ALERT</strong>
+      <span class="origin-pill" id="alarmOrigin">Dashboard Desk</span>
+    </div>
+    <div id="alarmMeta" style="font-size:.82rem;color:var(--muted);margin-top:.25rem;"></div>
+    <div id="alarmText" style="margin:.45rem 0 .7rem;font-size:.9rem;"></div>
+    <div class="row-inline">
+      <button type="button" class="ok" id="alarmOpenBtn">Open Chatroom</button>
+      <button type="button" class="warn" id="alarmMuteBtn">Stop Alarm</button>
+    </div>
+  </div>
+  <script>
+    let ordersCache = [];
+    let activeOrder = null;
+    let chatPollTimer = null;
+    let alarmEnabled = true, alarmTimer = null, audioCtx = null;
+    let lastSeenMsgId = localStorage.getItem('ht_last_chat_id') || '';
+    let activeAlertOrderId = '';
+    const readIds = new Set(JSON.parse(localStorage.getItem('ht_read_orders') || '[]'));
+
+    const toDataUrl = (file) => new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res({ name: file.name, type: file.type || 'application/octet-stream', dataUrl: r.result });
+      r.onerror = rej; r.readAsDataURL(file);
+    });
+
+    
+    function unlockAudio() {
+      try {
+        unlockAudio(); if (!audioCtx) return; if (audioCtx.state === "suspended") audioCtx.resume();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (_) {}
+    }
+    document.addEventListener('pointerdown', unlockAudio, { passive: true });
+    document.addEventListener('keydown', unlockAudio, { passive: true });
+
+    document.getElementById('testAlarmBtn')?.addEventListener('click', () => {
+      unlockAudio();
+      alarmEnabled = true;
+      alarmToggleBtn.textContent = 'Alarm: ON';
+      startAlarm({
+        orderId: ordersCache[0]?.id || '',
+        origin: 'Test Signal',
+        service: 'Alarm Check',
+        sender: 'System',
+        text: 'Continuous alarm audio is active.'
+      });
+    });
+
+    function playBeep() {
+      if (!alarmEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(1180, audioCtx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.32);
+      } catch (_) {}
+    }
+    function startAlarm(msg) {
+      activeAlertOrderId = msg.orderId || '';
+      alarmOrigin.textContent = 'From: ' + (msg.origin || 'Chatroom');
+      alarmMeta.textContent = `${msg.service} • ${msg.sender}`;
+      alarmText.textContent = msg.text;
+      alarmPopup.style.display = 'block';
+      if (alarmTimer) clearInterval(alarmTimer);
+      playBeep(); alarmTimer = setInterval(playBeep, 1400);
+    }
+    function stopAlarm() { if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; } alarmPopup.style.display = 'none'; }
+    alarmMuteBtn.onclick = stopAlarm;
+    alarmToggleBtn.onclick = (e) => { alarmEnabled = !alarmEnabled; e.target.textContent = 'Alarm: ' + (alarmEnabled ? 'ON' : 'MUTED'); if (!alarmEnabled) stopAlarm(); };
+    alarmOpenBtn.onclick = () => { const id = activeAlertOrderId; stopAlarm(); const o = ordersCache.find(x => x.id === id) || ordersCache[0]; if (o) openOrderDrawer(o.id); };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ordersTab.style.display = btn.dataset.tab === 'ordersTab' ? 'block' : 'none';
+      revisionTab.style.display = btn.dataset.tab === 'revisionTab' ? 'block' : 'none';
+      coAdminsTab.style.display = btn.dataset.tab === 'coAdminsTab' ? 'block' : 'none';
+    });
+
+    async function loadOrders() {
+      const res = await fetch('/api/admin/orders', { cache: 'no-store' });
+      if (!res.ok) return;
+      loginCard.style.display = 'none'; deckShell.style.display = 'block';
+      const { orders = [] } = await res.json();
+      ordersCache = orders;
+      ordersList.innerHTML = orders.length ? orders.map(o => {
+        const initials = (o.fullName || 'U').split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase();
+        const isUnread = !readIds.has(o.id);
+        return `
+          <div class="notif-row ${isUnread ? 'unread' : ''}" onclick="openOrderDrawer('${o.id}')">
+            <div class="avatar">${initials}</div>
+            <div class="notif-body">
+              <div class="notif-title"><strong>${o.fullName}</strong> requested <strong>${o.service}</strong> &mdash; <span style="color:var(--muted);">${(o.notes || '').slice(0, 90)}</span></div>
+              <div class="notif-meta">
+                <span class="origin-pill">${o.origin || 'Dashboard Desk'}</span>
+                <span class="stage-pill">${o.status || o.stage || 'chatting'}</span>
+                <span>${o.phone || ''}</span>
+                <span>${o.createdAt ? new Date(o.createdAt).toLocaleTimeString() : ''}</span>
+              </div>
+            </div>
+            ${isUnread ? '<span class="unread-dot"></span>' : ''}
+          </div>
+        `;
+      }).join('') : '<div style="padding:1.2rem;">No order notifications yet.</div>';
+    }
+
+    window.openOrderDrawer = async (id) => {
+      const order = ordersCache.find(o => o.id === id);
+      if (!order) return;
+      activeOrder = order;
+      readIds.add(id);
+      localStorage.setItem('ht_read_orders', JSON.stringify([...readIds]));
+      drawerTitle.textContent = `${order.fullName} — ${order.service}`;
+      drawerSub.textContent = `Origin: ${order.origin || 'Dashboard Desk'} • ${order.phone || '-'} • ${order.email || '-'}`;
+      drawerMpesa.textContent = 'M-Pesa Proof: ' + (order.mpesaMessage || 'Not submitted yet');
+      drawerPayOk.checked = Boolean(order.paymentApproved);
+      drawerDlOn.checked = Boolean(order.downloadEnabled);
+      drawerBackdrop.style.display = 'flex';
+      await refreshDrawerChat();
+      if (chatPollTimer) clearInterval(chatPollTimer);
+      chatPollTimer = setInterval(refreshDrawerChat, 3000);
+      loadOrders();
+    };
+
+    closeDrawerBtn.onclick = () => { drawerBackdrop.style.display = 'none'; if (chatPollTimer) clearInterval(chatPollTimer); };
+
+    async function refreshDrawerChat() {
+      if (!activeOrder) return;
+      const q = `orderId=${encodeURIComponent(activeOrder.id)}&service=${encodeURIComponent(activeOrder.service)}`;
+      const r = await fetch('/api/chat?' + q, { cache: 'no-store' });
+      if (!r.ok) return;
+      const { messages = [] } = await r.json();
+      drawerChatLog.innerHTML = messages.length
+        ? messages.map(m => `<div class="bubble ${m.role === 'admin' ? 'admin' : 'client'}"><div>${m.text || ""}</div>${renderAttachments(m.attachments)}<div style="font-size:.7rem;opacity:.75;margin-top:.2rem;">${m.sender}</div></div>`).join('')
+        : '<div style="color:var(--muted);font-size:.86rem;">Start chatting with this client.</div>';
+      drawerChatLog.scrollTop = drawerChatLog.scrollHeight;
+    }
+
+    
+        function readChatMedia(files) {
+      const picked = Array.from(files || []).slice(0, 5);
+      return Promise.all(picked.map(f => new Promise((res, rej) => {
+        if (f.size > 11 * 1024 * 1024) return rej(new Error(f.name + ' exceeds 11 MB limit.'));
+        const r = new FileReader();
+        r.onload = () => res({ name: f.name, type: f.type || 'application/octet-stream', dataUrl: r.result });
+        r.onerror = () => rej(new Error('Failed to read ' + f.name));
+        r.readAsDataURL(f);
+      })));
+    }
+    function renderAttachments(atts) {
+      if (!Array.isArray(atts) || !atts.length) return '';
+      return '<div style="margin-top:.45rem;display:flex;flex-direction:column;gap:.4rem;">' + atts.map(a => {
+        if ((a.type || '').startsWith('image/')) return '<img src="' + a.dataUrl + '" alt="' + a.name + '" style="max-width:100%;border-radius:10px;max-height:220px;object-fit:contain;" />';
+        if ((a.type || '').startsWith('audio/')) return '<audio controls src="' + a.dataUrl + '" style="width:100%;max-width:300px;"></audio>';
+        if ((a.type || '').startsWith('video/')) return '<video controls src="' + a.dataUrl + '" style="max-width:100%;border-radius:10px;max-height:240px;"></video>';
+        return '<a href="' + a.dataUrl + '" download="' + a.name + '" style="color:#bae6fd;font-size:.82rem;font-weight:700;">Download ' + a.name + '</a>';
+      }).join('') + '</div>';
+    }
+    drawerMediaInput?.addEventListener('change', () => {
+      const files = Array.from(drawerMediaInput.files || []);
+      drawerMediaPreview.style.display = files.length ? 'block' : 'none';
+      drawerMediaPreview.textContent = files.map(f => f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)').join(', ');
+    });
+    drawerChatForm.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!activeOrder) return;
+      const sendBtn = drawerChatForm.querySelector('button[type="submit"]');
+      const text = drawerChatInput.value.trim();
+      let attachments = [];
+      try {
+        attachments = await readChatMedia(drawerMediaInput?.files);
+      } catch (err) {
+        showDrawerToast(err.message);
+        return;
+      }
+      if (!text && !attachments.length) { showDrawerToast('Type a message or pick media.'); return; }
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Sending...';
+      try {
+        const r = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId: activeOrder.id, service: activeOrder.service, text, attachments })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { showDrawerToast(d.error || 'Send failed (' + r.status + ')'); return; }
+        drawerChatInput.value = '';
+        if (drawerMediaInput) drawerMediaInput.value = '';
+        if (drawerMediaPreview) { drawerMediaPreview.style.display = 'none'; drawerMediaPreview.textContent = ''; }
+        await refreshDrawerChat();
+        showDrawerToast('Sent.');
+      } catch (err) {
+        showDrawerToast('Network error: ' + err.message);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send';
+      }
+    };
+
+    
+    function showDrawerToast(txt) {
+      drawerToast.textContent = txt;
+      drawerToast.style.display = 'block';
+      clearTimeout(drawerToast._t);
+      drawerToast._t = setTimeout(() => { drawerToast.style.display = 'none'; }, 2400);
+    }
+    drawerFile.addEventListener('change', () => {
+      const f = drawerFile.files[0];
+      drawerFileName.textContent = f ? f.name + ' (' + Math.ceil(f.size / 1024) + ' KB)' : 'PDF, DOC, DOCX, or HTML';
+    });
+    document.querySelectorAll('.q-chip').forEach(btn => {
+      btn.onclick = () => { drawerChatInput.value = btn.dataset.msg; drawerChatInput.focus(); };
+    });
+
+    drawerAgreeBtn.onclick = async () => {
+      if (!activeOrder) return;
+      await fetch('/api/admin/orders/' + encodeURIComponent(activeOrder.id) + '/agree', { method: 'POST' });
+      await loadOrders(); openOrderDrawer(activeOrder.id); showDrawerToast('Order marked Agreed.');
+    };
+
+    drawerSaveBtn.onclick = async () => {
+      if (!activeOrder) return;
+      const file = drawerFile.files[0];
+      await fetch('/api/admin/orders/' + encodeURIComponent(activeOrder.id) + '/deliver', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentApproved: drawerPayOk.checked, downloadEnabled: drawerDlOn.checked, deliverable: file ? await toDataUrl(file) : null })
+      });
+      await loadOrders(); openOrderDrawer(activeOrder.id); showDrawerToast('Delivery & toggles pushed.');
+    };
+
+    
+    async function loadCoAdmins() {
+      const r = await fetch('/api/admin/co-admins', { cache: 'no-store' });
+      if (!r.ok) return;
+      const { coAdmins = [] } = await r.json();
+      coAdminsList.innerHTML = coAdmins.length ? coAdmins.map(c => `
+        <div class="row-inline" style="justify-content:space-between;padding:.65rem 0;border-bottom:1px solid rgba(148,163,184,.15);">
+          <div>
+            <strong>${c.name}</strong>
+            <span class="stage-pill" style="margin-left:.4rem;">${c.enabled ? 'ACTIVE (ON)' : 'DISABLED (OFF)'}</span>
+          </div>
+          <div class="row-inline">
+            <button type="button" class="ghost" onclick="toggleCoAdmin('${c.id}', ${!c.enabled})">${c.enabled ? 'Turn OFF' : 'Turn ON'}</button>
+            <button type="button" class="ghost" onclick="editCoAdmin('${c.id}', '${c.name.replace(/'/g, '')}')">Edit</button>
+            <button type="button" class="warn" onclick="deleteCoAdmin('${c.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('') : '<div style="color:var(--muted);">No co-admins added yet.</div>';
+    }
+    addCoAdminForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const r = await fetch('/api/admin/co-admins', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: caName.value.trim(), password: caPass.value, enabled: true })
+      });
+      const d = await r.json().catch(() => ({}));
+      caMsg.textContent = r.ok ? 'Co-admin added.' : (d.error || 'Error');
+      if (r.ok) { caName.value = ''; caPass.value = ''; loadCoAdmins(); }
+    };
+    window.toggleCoAdmin = async (id, enabled) => {
+      await fetch('/api/admin/co-admins/' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled }) });
+      loadCoAdmins();
+    };
+    window.editCoAdmin = async (id, oldName) => {
+      const name = prompt('New Co-Admin name:', oldName);
+      if (!name) return;
+      const password = prompt('New password (leave blank to keep current):', '');
+      await fetch('/api/admin/co-admins/' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim(), ...(password ? { password } : {}) }) });
+      loadCoAdmins();
+    };
+    window.deleteCoAdmin = async (id) => {
+      if (!confirm('Delete this co-admin?')) return;
+      await fetch('/api/admin/co-admins/' + encodeURIComponent(id), { method: 'DELETE' });
+      loadCoAdmins();
+    };
+  
+    async function loadRevLinks() {
+      const r = await fetch('/api/revision-links', { cache: 'no-store' });
+      if (!r.ok) return;
+      const { links = {} } = await r.json();
+      revPrimary.value = links.primary || ''; revSecondary.value = links.secondary || '';
+      revColleges.value = links.colleges || ''; revUniversity.value = links.university || '';
+    }
+    saveRevLinks.onclick = async () => {
+      const r = await fetch('/api/admin/revision-links', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ links: { primary: revPrimary.value.trim(), secondary: revSecondary.value.trim(), colleges: revColleges.value.trim(), university: revUniversity.value.trim() } })
+      });
+      revMsg.textContent = r.ok ? 'Links updated.' : 'Error saving.';
+    };
+
+    async function pollChatFeed() {
+      const r = await fetch('/api/admin/chat-feed', { cache: 'no-store' });
+      if (!r.ok) return;
+      const { messages = [] } = await r.json();
+      if (!messages.length) return;
+      const latest = messages[0];
+      const msgKey = latest.id || (latest.service + ":" + latest.createdAt + ":" + latest.text);
+      latest.id = msgKey;
+      if (!lastSeenMsgId) { lastSeenMsgId = msgKey; localStorage.setItem('ht_last_chat_id', msgKey); return; }
+      if (latest.id !== lastSeenMsgId && latest.role !== 'admin') {
+        lastSeenMsgId = latest.id; localStorage.setItem('ht_last_chat_id', latest.id);
+        await loadOrders(); startAlarm(latest);
+      }
+    }
+
+    adminLogin.onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: adminName.value.trim(), password: adminPass.value }) });
+      if (!res.ok) { loginErr.textContent = 'Invalid admin credentials.'; return; }
+      const info = await res.json().catch(() => ({}));
+      loginErr.textContent = '';
+      if (info.role === 'main_admin') { coAdminsTabBtn.style.display = 'inline-block'; await loadCoAdmins(); }
+      await loadRevLinks(); await loadOrders(); pollChatFeed(); setInterval(pollChatFeed, 3000);
+    };
+
+    (async () => {
+      const me = await fetch('/api/admin/me', { cache: 'no-store' });
+      if (me.ok) { const info = await me.json().catch(() => ({})); if (info.role === 'main_admin') { coAdminsTabBtn.style.display = 'inline-block'; await loadCoAdmins(); } await loadRevLinks(); await loadOrders(); pollChatFeed(); setInterval(pollChatFeed, 3000); }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Member Dashboard &mdash; HighTech ICT Solutions &amp; Training Center</title>
+  <style>
+    :root {
+      --navy: #0b223f;
+      --navy-2: #153963;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #d7e1ec;
+      --green: #0f5132;
+      --green-2: #198754;
+      --crimson: #8b1e24;
+      --blue: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 1rem 1.25rem;
+      border-bottom: 3px solid var(--crimson);
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 1rem; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .top h1 { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.65rem); }
+    .actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .55rem; }
+    .pill {
+      color: #fff; text-decoration: none; font-weight: 700; font-size: .86rem;
+      padding: .48rem .88rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.28);
+      background: rgba(255,255,255,.12); cursor: pointer;
+    }
+    .pill.light { background: #fff; color: var(--navy); border-color: #fff; }
+
+    .desk-hero {
+      margin: 1.15rem 0 1rem;
+      border-radius: 18px;
+      padding: 1.35rem 1.25rem;
+      color: #fff;
+      background: linear-gradient(125deg, #06281e, var(--green) 58%, #0b223f);
+      box-shadow: 0 12px 28px rgba(11,34,63,.16);
+    }
+    .desk-hero h2 { margin: 0 0 .35rem; font-size: clamp(1.25rem, 2.5vw, 1.7rem); }
+    .desk-hero p { margin: 0; color: rgba(255,255,255,.9); line-height: 1.48; font-size: .95rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .95rem;
+      margin: 1rem 0 1.4rem;
+    }
+    @media (min-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; } }
+
+    .desk-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 20px rgba(15,23,42,.05);
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+    .desk-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(11,34,63,.12); }
+
+    .desk-banner {
+      padding: .9rem 1rem;
+      color: #fff;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      border-bottom: 3px solid var(--green-2);
+    }
+    .desk-banner.crimson { background: linear-gradient(135deg, #5c1116, var(--crimson)); border-bottom-color: #f43f5e; }
+    .desk-banner.emerald { background: linear-gradient(135deg, #063b2b, var(--green)); border-bottom-color: #22c55e; }
+    .desk-code { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+    .desk-sub { font-size: .82rem; opacity: .88; margin-top: .2rem; }
+
+    .desk-body { padding: 1rem; display: flex; flex-direction: column; gap: .45rem; flex: 1; }
+    .tag {
+      align-self: flex-start;
+      font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      padding: .24rem .55rem; border-radius: 999px;
+      background: #e6f4ea; color: var(--green);
+    }
+    .desk-title { margin: .1rem 0 0; font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+    .desk-desc { margin: 0; font-size: .88rem; color: var(--muted); line-height: 1.45; }
+    .open-btn {
+      margin-top: auto;
+      padding-top: .65rem;
+    }
+    .open-btn button {
+      border: 0; border-radius: 10px; padding: .62rem .95rem;
+      background: var(--navy); color: #fff; font-weight: 700; font-size: .88rem;
+      cursor: pointer;
+    }
+    .open-btn button.crimson { background: var(--crimson); }
+    .open-btn button.emerald { background: var(--green); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .panel h3 { margin: 0 0 .75rem; font-size: 1.12rem; }
+    .req-item {
+      border-top: 1px solid var(--border);
+      padding: .7rem 0;
+      display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+      font-size: .9rem;
+    }
+    .req-item:first-of-type { border-top: 0; padding-top: 0; }
+    .status { font-weight: 700; color: var(--navy-2); }
+    .support { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .support a {
+      text-decoration: none; font-weight: 700; font-size: .84rem;
+      padding: .48rem .82rem; border-radius: 999px; background: var(--navy); color: #fff;
+    }
+    .support a.wa { background: #16a34a; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div>
+          <h1>HighTech Member Dashboard</h1>
+          <div id="memberLabel" style="font-size:.86rem;opacity:.88;">Checking session...</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="pill" href="index.html">Landing Page</a>
+        <a class="pill light" href="service.html?service=Live%20Support">Open Live Chat</a>
+        <button type="button" class="pill" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="desk-hero">
+      <h2>Choose Your Service Desk</h2>
+      <p>Submit a service order with pictures, docs, or PDFs, chat with a live agent while your request is queued, and track your progress right here.</p>
+    </section>
+
+    <section class="grid" id="serviceGrid"></section>
+
+    <section class="panel">
+      <h3>My Submitted Requests</h3>
+      <div id="myRequests">Loading your requests...</div>
+      <div class="support">
+        <a href="tel:+254768556875" aria-label="Call Desk Line 1">&#9742; Desk 1</a>
+        <a href="tel:+254101342082" aria-label="Call Desk Line 2">&#9742; Desk 2</a>
+        <a class="wa" href="https://wa.me/254768556875?text=Hello%20HighTech%20ICT%20Solutions%2C%20I%20need%20help." target="_blank" rel="noopener" aria-label="WhatsApp Desk Line 1">&#128172; WhatsApp 1</a>
+        <a class="wa" href="https://wa.me/254101342082?text=Hello%20HighTech%20ICT%20Solutions%2C%20I%20need%20help." target="_blank" rel="noopener" aria-label="WhatsApp Desk Line 2">&#128172; WhatsApp 2</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    const DESKS = [
+      { code: 'eCITIZEN', sub: 'Citizen Applications', badge: 'eCitizen Desk', title: 'eCitizen Services', desc: 'Applications, renewals, certificates, and document uploads with live chat.', theme: 'emerald' },
+      { code: 'SHA', sub: 'Health Authority Desk', badge: 'SHA Desk', title: 'SHA Services', desc: 'Registration, dependent updates, and member support.', theme: '' },
+      { code: 'HELB', sub: 'Loans & Admissions', badge: 'HELB Desk', title: 'HELB & School Forms', desc: 'Higher education loans, KUCCPS, and college forms.', theme: 'crimson' },
+      { code: 'NTSA', sub: 'Transport & Licensing', badge: 'NTSA Desk', title: 'NTSA Portal', desc: 'Licensing, bookings, and vehicle status checks.', theme: '' },
+      { code: 'JOBS', sub: 'Career Submissions', badge: 'Jobs Desk', title: 'Job Applications', desc: 'Online applications, cover letters, and file uploads.', theme: 'emerald' },
+      { code: 'CV PREP', sub: 'Resume & Formatting', badge: 'CV Desk', title: 'CV & Resume Prep', desc: 'Drafting, formatting, and tailored job-ready CVs.', theme: '' },
+      { code: 'TRAINING', sub: 'Lab & Enrollment', badge: 'Training Desk', title: 'ICT Training', desc: 'Practical computer lessons and lab registration.', theme: 'crimson' },
+      { code: 'GUIDES', sub: 'Step-by-Step Help', badge: 'Guides Desk', title: 'Online Guides', desc: 'Walkthroughs, cyber safety tips, and portal help.', theme: '' },
+      { code: 'REVISION', sub: 'Notes & Past Papers', badge: 'Revision Desk', title: 'Revision Materials', desc: 'Summary notes, checklists, and exam prep packs.', theme: 'emerald' }
+    ];
+
+    const grid = document.getElementById('serviceGrid');
+    DESKS.forEach((d) => {
+      const card = document.createElement('article');
+      card.className = 'desk-card';
+      card.innerHTML = `
+        <div class="desk-banner ${d.theme}">
+          <div class="desk-code">${d.code}</div>
+          <div class="desk-sub">${d.sub}</div>
+        </div>
+        <div class="desk-body">
+          <span class="tag">${d.badge}</span>
+          <h3 class="desk-title">${d.title}</h3>
+          <p class="desk-desc">${d.desc}</p>
+          <div class="open-btn">
+            <button type="button" class="${d.theme}">Open ${d.code} Portal</button>
+          </div>
+        </div>
+      `;
+      card.querySelector('button').onclick = () => {
+        window.location.href = d.title === 'Revision Materials' ? '/revision.html' : `service.html?service=${encodeURIComponent(d.title)}`;
+      };
+      grid.appendChild(card);
+    });
+
+    async function init() {
+      const meRes = await fetch('/api/auth/me', { cache: 'no-store' });
+      if (!meRes.ok) {
+        window.location.href = `auth.html?next=${encodeURIComponent('dashboard.html')}`;
+        return;
+      }
+      const me = await meRes.json();
+      document.getElementById('memberLabel').textContent = `Signed in as ${me.user} (${me.identifier})`;
+
+      const reqRes = await fetch('/api/requests', { cache: 'no-store' });
+      const box = document.getElementById('myRequests');
+      if (!reqRes.ok) {
+        box.textContent = 'Could not load requests.';
+        return;
+      }
+      const data = await reqRes.json();
+      const rows = Array.isArray(data.requests) ? data.requests : [];
+      if (!rows.length) {
+        box.textContent = 'No service requests submitted yet. Choose any desk above.';
+        return;
+      }
+      box.innerHTML = rows.map(r => `
+        <div class="req-item">
+          <div>
+            <strong>${r.service}</strong> &mdash; ${r.fullName}
+            <div style="color:#475569;font-size:.82rem;">Files: ${(r.files || []).length} &bull; ${new Date(r.createdAt).toLocaleString()}</div>
+          </div>
+          <div class="status">${r.status || 'Submitted'}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('logoutBtn').onclick = async () => {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = 'index.html';
+    };
+
+    init();
+  </script>
+</body>
+</html>
