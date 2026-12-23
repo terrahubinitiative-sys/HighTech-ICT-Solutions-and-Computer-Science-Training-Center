@@ -8,7 +8,8 @@ module.exports = function createPublicRoutes(ctx) {
   router.get('/catalog', (req, res) => {
     res.json({
       printingRatePerPage: ctx.config.printingRatePerPage,
-      services: ctx.config.services
+      services: ctx.config.services,
+      contact: ctx.config.contact || { phone: "0700 123 456", email: "info@hightechict.co.ke", extraContacts: [] }
     });
   });
 

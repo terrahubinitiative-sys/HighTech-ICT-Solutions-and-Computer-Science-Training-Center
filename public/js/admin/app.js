@@ -4,6 +4,7 @@ import { mountLogin } from './login.js';
 import { renderOrdersTab } from './orders-tab.js';
 import { renderClientsTab } from './clients-tab.js';
 import { renderServicesTab } from './services-tab.js';
+import { renderContactTab } from './contact-tab.js';
 import { renderSecurityTab } from './security-tab.js';
 
 const loginView = document.getElementById('loginView');
@@ -33,11 +34,13 @@ async function refreshAll() {
   state.clients = Array.isArray(cRes.data) ? cRes.data : [];
   if (Array.isArray(catRes.data?.services)) state.services = catRes.data.services;
   if (Number(catRes.data?.printingRatePerPage) > 0) state.printingRatePerPage = catRes.data.printingRatePerPage;
+  if (catRes.data?.contact) state.contact = catRes.data.contact;
   if (!state.selectedOrderId && state.orders.length) state.selectedOrderId = state.orders[0].id;
 
   renderOrdersTab(document.getElementById('apane-orders'), refreshAll, lockPortal);
   renderClientsTab(document.getElementById('apane-clients'));
   renderServicesTab(document.getElementById('apane-services'), lockPortal);
+  renderContactTab(document.getElementById('apane-contact'), lockPortal);
   renderSecurityTab(document.getElementById('apane-security'), lockPortal);
 }
 

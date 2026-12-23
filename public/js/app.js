@@ -8,7 +8,15 @@ const tabs = initTabs();
 const tracker = mountTrackTab(document.getElementById('pane-track'));
 
 (async () => {
-  await loadCatalog();
+  const catalogData = await loadCatalog();
+  const c = catalogData?.contact;
+  if (c?.phone && c?.email) {
+    const topLeft = document.querySelector(".topbar .wrap > div:first-child");
+    if (topLeft) topLeft.textContent = "📞 " + c.phone + "   ✉️ " + c.email;
+    const footerContact = document.querySelector("footer .footer-inner > div:nth-child(3)");
+    const extraTxt = (c.extraContacts || []).map(x => x.label + ": " + x.value).join(" · ");
+    if (footerContact) footerContact.textContent = "📍 Kenya · 📞 " + c.phone + " · ✉️ " + c.email + (extraTxt ? " · " + extraTxt : "");
+  }
   let orderApi = null;
   const gridApi = mountServicesGrid(
     document.getElementById('filter-bar'),

@@ -28,6 +28,14 @@ if (!Array.isArray(config.services) || !config.services.length) {
   config.services = DEFAULT_CATALOG.services;
 }
 
+if (!config.contact) {
+  config.contact = {
+    phone: "0700 123 456",
+    email: "info@hightechict.co.ke",
+    extraContacts: []
+  };
+  writeJsonAtomic("config.json", config);
+}
 const orders = readJson('orders.json', []);
 
 const ctx = {

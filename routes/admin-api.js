@@ -75,7 +75,26 @@ module.exports = function createAdminRoutes(ctx) {
     res.json(found);
   });
 
-  router.post('/pricing', requireAdmin, (req, res) => {
+  router.post("/contact", requireAdmin, (req, res) => {
+    const phone = String(req.body?.phone || "").trim();
+    const email = String(req.body?.email || "").trim();
+    const extraContacts = Array.isArray(req.body?.extraContacts)
+      ? req.body.extraContacts
+          .map(c => ({
+            label: String(c?.label || "Desk").trim(),
+            value: String(c?.value || "").trim()
+          }))
+          .filter(c => c.value)
+      : [];
+    if (!phone || !email) {
+      return res.status(400).json({ error: "Primary phone and email are required." });
+    }
+    ctx.config.contact = { phone, email, extraContacts };
+    ctx.persistAll();
+    res.json({ ok: true, contact: ctx.config.contact });
+  });
+
+  router.post("/pricing", requireAdmin, (req, res) => {
     const rate = Number(req.body?.printingRatePerPage);
     if (!Number.isFinite(rate) || rate < 1) return res.status(400).json({ error: 'Rate must be at least KES 1.' });
     ctx.config.printingRatePerPage = rate;
