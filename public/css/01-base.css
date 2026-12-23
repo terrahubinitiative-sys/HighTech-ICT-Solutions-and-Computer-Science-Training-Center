@@ -1,0 +1,23 @@
+:root {
+  --bg: #040907;
+  --panel: #0a1510;
+  --panel-2: #0f2018;
+  --line: #1f4d36;
+  --lime: #84cc16;
+  --emerald: #22c55e;
+  --text: #f0fdf4;
+  --muted: #9ca3af;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 75% 15%, rgba(34, 197, 94, 0.22), transparent 42%),
+    radial-gradient(circle at 15% 55%, rgba(132, 204, 22, 0.14), transparent 45%),
+    var(--bg);
+  color: var(--text);
+}
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+.hidden { display: none !important; }

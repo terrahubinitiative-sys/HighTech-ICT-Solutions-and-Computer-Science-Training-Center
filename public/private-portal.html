@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>HighTech ICT Solutions — Private Admin Portal</title>
+  <link rel="stylesheet" href="/css/01-base.css" />
+  <link rel="stylesheet" href="/css/02-hero.css" />
+  <link rel="stylesheet" href="/css/03-tabs.css" />
+  <link rel="stylesheet" href="/css/admin-01-base.css" />
+  <link rel="stylesheet" href="/css/admin-02-chat.css" />
+</head>
+<body>
+  <div class="admin-wrap">
+    <div class="admin-top">
+      <div class="brand">
+        <div class="logo-box">HT</div>
+        <div>
+          <strong>HighTech Private Portal</strong>
+          <small>Encrypted Admin • Messenger • Catalog</small>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn" href="/">← Storefront</a>
+        <button id="lockBtn" class="btn hidden" type="button">Lock Portal</button>
+      </div>
+    </div>
+
+    <section id="loginView" class="panel login-card"></section>
+
+    <section id="portalView" class="hidden">
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" type="button" data-atab="orders">Orders &amp; Chat</button>
+        <button class="admin-tab-btn" type="button" data-atab="clients">Client Directory</button>
+        <button class="admin-tab-btn" type="button" data-atab="services">Services &amp; Rates</button>
+        <button class="admin-tab-btn" type="button" data-atab="security">Security</button>
+      </div>
+      <div id="apane-orders" class="admin-pane open"></div>
+      <div id="apane-clients" class="admin-pane panel"></div>
+      <div id="apane-services" class="admin-pane panel"></div>
+      <div id="apane-security" class="admin-pane panel"></div>
+    </section>
+  </div>
+  <script type="module" src="/js/admin/app.js"></script>
+</body>
+</html>

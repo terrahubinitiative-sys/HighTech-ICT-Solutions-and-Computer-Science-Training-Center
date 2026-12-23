@@ -1,0 +1,14 @@
+.admin-wrap { max-width: 1180px; margin: 0 auto; padding: 16px; }
+.admin-top {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px;
+}
+.login-card { max-width: 420px; margin: 56px auto; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 12px; }
+.admin-tab-btn {
+  background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  border-radius: 999px; padding: 9px 15px; font-weight: 700; cursor: pointer; font-size: 13px;
+}
+.admin-tab-btn.active { background: linear-gradient(90deg, var(--emerald), var(--lime)); color: #051109; border-color: transparent; }
+.admin-pane { display: none; }
+.admin-pane.open { display: block; }
