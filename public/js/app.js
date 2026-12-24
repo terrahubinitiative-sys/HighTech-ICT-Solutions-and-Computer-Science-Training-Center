@@ -1,3 +1,11 @@
+import { loadCatalog } from './catalog.js';
+import { initTabs } from './tabs.js';
+import { mountServicesGrid } from './services-grid.js';
+import { mountOrderTab } from './order-tab.js';
+import { mountTrackTab } from './track-tab.js';
+
+const tabs = initTabs();
+const tracker = mountTrackTab(document.getElementById('pane-track'));
 
 function renderExtraContacts(contact) {
   const footerInner = document.querySelector('footer .footer-inner');
@@ -15,44 +23,47 @@ function renderExtraContacts(contact) {
     const val = String(item.value || '').trim();
     if (!val) return '';
     const href = val.includes('@') ? 'mailto:' + val : 'tel:' + val.replace(/[^+0-9]/g, '');
-    return '<a class="btn" style="padding:5px 11px;font-size:12px" href="' + href + '">' + label + ': ' + val.replace(/[<&>"]/g, '') + '</a>';
+    return `<a class="btn" href="${href}">${label}: ${val.replace(/[<&>"]/g, '')}</a>`;
   }).join('');
 }
-
-import { loadCatalog } from './catalog.js';
-import { initTabs } from './tabs.js';
-import { mountServicesGrid } from './services-grid.js';
-import { mountOrderTab } from './order-tab.js';
-import { mountTrackTab } from './track-tab.js';
-
-const tabs = initTabs();
-const tracker = mountTrackTab(document.getElementById('pane-track'));
 
 (async () => {
   const catalogData = await loadCatalog();
   const c = catalogData?.contact;
   if (c?.phone && c?.email) {
-    const topLeft = document.querySelector(".topbar .wrap > div:first-child");
-    if (topLeft) topLeft.textContent = "📞 " + c.phone + "   ✉️ " + c.email;
-    const footerContact = document.querySelector("footer .footer-inner > div:nth-child(3)");
-    const extraTxt = (c.extraContacts || []).map(x => x.label + ": " + x.value).join(" · ");
-    if (footerContact) footerContact.textContent = "📍 Kenya · 📞 " + c.phone + " · ✉️ " + c.email;
+    const topLeft = document.querySelector('.topbar .wrap > div:first-child');
+    if (topLeft) topLeft.textContent = `📞 ${"Hidden (Tap Desk)"}   ✉️ ${c.email}`;
+    const footerContact = document.querySelector('footer .footer-inner > div:nth-child(3)');
+    if (footerContact) footerContact.textContent = `📍 Kenya · 📞 ${"Hidden (Tap Desk)"} · ✉️ ${c.email}`;
     renderExtraContacts(c);
   }
+
   let orderApi = null;
   const gridApi = mountServicesGrid(
     document.getElementById('filter-bar'),
     document.getElementById('services-grid'),
-    (title) => { tabs.openTab('order'); orderApi?.selectService?.(title); }
+    (title) => {
+      orderApi?.selectService?.(title);
+      tabs.openTab('track', true);
+    }
   );
   gridApi.render();
+
   orderApi = mountOrderTab(document.getElementById('pane-order'), (id) => {
     tabs.openTab('track', true);
     tracker.lookup(id);
   });
 
-  const restored = tracker.restoreSaved();
-  if (restored) {
-    tabs.openTab('track', false);
+  const revealBtn = document.getElementById('revealDeskBtn');
+  const deskBox = document.getElementById('deskNumberBox');
+  if (revealBtn && deskBox) {
+    revealBtn.addEventListener('click', () => {
+      const phone = c?.phone || '0768 556875';
+      const email = c?.email || 'info@hightechict.co.ke';
+      deskBox.classList.remove('hidden');
+      deskBox.innerHTML = 'Desk: <strong>' + phone + '</strong> · Email: <strong>' + email + '</strong>';
+    });
   }
+  const restored = tracker.restoreSaved();
+  if (restored) tabs.openTab('track', false);
 })();

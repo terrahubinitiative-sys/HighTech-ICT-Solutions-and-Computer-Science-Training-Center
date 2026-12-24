@@ -1,3 +1,4 @@
+const fs = require('fs');
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
@@ -50,6 +51,17 @@ const ctx = {
 };
 
 app.use(seoRoutes);
+app.get('/api/assets-manifest', (req, res) => {
+  const dir = path.join(__dirname, 'public', 'assets');
+  try {
+    const files = fs.existsSync(dir)
+      ? fs.readdirSync(dir).filter(f => /.(png|jpe?g|webp|gif)$/i.test(f))
+      : [];
+    res.json(files);
+  } catch {
+    res.json([]);
+  }
+});
 app.use('/api', createPublicRoutes(ctx));
 app.use('/api/admin', createAdminRoutes(ctx));
 
