@@ -3,15 +3,29 @@ import { getCatalogState } from './catalog.js';
 
 const WA_PHONE = '254768556875';
 
+const EXACT_ASSETS = {
+  ecitizen: '/assets/ecitizen.jpg',
+  sha: '/assets/sha.jpg',
+  helb: '/assets/helb.png',
+  ntsa: '/assets/ntsa-logo.png',
+  printing: '/assets/printing.jpg',
+  typing: '/assets/cv-resume.jpg',
+  jobs: '/assets/job-apply.jpg',
+  training: '/assets/ict-training.jpg',
+  guides: '/assets/cyber-tips.jpg',
+  templates: '/assets/templates.jpg',
+  web: '/assets/web-skills.jpg'
+};
+
 const KEYWORDS = {
-  kra: ['kra'],
+  kra: ['kra', 'tax', 'pin', 'itax'],
   ecitizen: ['ecitizen', 'citizen'],
   sha: ['sha', 'health'],
-  chama: ['chama', 'bosl'],
+  chama: ['chama', 'bosl', 'group'],
   helb: ['helb', 'loan'],
   ntsa: ['ntsa', 'tims', 'dl'],
-  printing: ['print', 'printer'],
-  typing: ['typ', 'cv', 'resume', 'doc']
+  printing: ['print'],
+  typing: ['cv', 'resume', 'typ']
 };
 
 export function mountServicesGrid(filterBar, grid, onApply) {
@@ -29,19 +43,24 @@ export function mountServicesGrid(filterBar, grid, onApply) {
   }
 
   function findAsset(svc) {
-    const idKey = String(svc.id || '').toLowerCase();
-    const titleKey = String(svc.title || '').toLowerCase();
-    const keys = KEYWORDS[idKey] || [idKey, titleKey.split(/\s+/)[0]].filter(Boolean);
-
-    // Exact stem match first (e.g. kra.jpg, kra.png, kra.webp)
-    for (const k of keys) {
-      const exact = availableAssets.find(f => f.toLowerCase().replace(/\.[^.]+$/, '') === k);
-      if (exact) return `/assets/${exact}`;
+    if (svc.image) {
+      const clean = String(svc.image).replace(/^\/?assets\//i, '');
+      const hit = availableAssets.find(f => f.toLowerCase() === clean.toLowerCase());
+      if (hit) return `/assets/${hit}`;
     }
-    // Partial match fallback (e.g. helb-logo.png)
+
+    const idKey = String(svc.id || '').toLowerCase();
+    if (EXACT_ASSETS[idKey]) {
+      const file = EXACT_ASSETS[idKey].split('/').pop().toLowerCase();
+      if (!availableAssets.length || availableAssets.some(f => f.toLowerCase() === file)) {
+        return EXACT_ASSETS[idKey];
+      }
+    }
+
+    const keys = KEYWORDS[idKey] || [idKey];
     for (const k of keys) {
-      const partial = availableAssets.find(f => f.toLowerCase().includes(k));
-      if (partial) return `/assets/${partial}`;
+      const hit = availableAssets.find(f => f.toLowerCase().includes(k));
+      if (hit) return `/assets/${hit}`;
     }
     return '';
   }
@@ -56,11 +75,16 @@ export function mountServicesGrid(filterBar, grid, onApply) {
   }
 
   function renderBanner(svc) {
-    const assetUrl = findAsset(svc);
-    if (assetUrl) {
-      return `<div class="svc-banner" style="overflow:hidden;padding:6px"><img src="${escapeHtml(assetUrl)}" alt="${escapeHtml(svc.title)}" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block" /></div>`;
+    if (svc.id === 'web-apps-ai' || /web.*app|ai/i.test(String(svc.title || ''))) {
+      return '<div class="svc-banner" style="padding:0"><div class="svc-anim-banner"><div class="svc-anim-core"><span>WEB · APP · AI</span><small>Schools · Biz · Tech</small></div></div></div>';
     }
-    return `<div class="svc-banner">${escapeHtml(svc.icon || '⚡')}</div>`;
+    const assetUrl = findAsset(svc);
+    const label = escapeHtml((svc.id || svc.title || 'ICT').toUpperCase().slice(0, 8));
+    const fallback = `<span style="padding:6px 12px;border-radius:8px;background:var(--navy);color:#fff;font-size:14px;letter-spacing:.06em">${label}</span>`;
+    if (assetUrl) {
+      return `<div class="svc-banner" style="overflow:hidden;padding:6px"><img src="${escapeHtml(assetUrl)}" alt="${escapeHtml(svc.title)}" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block" onerror="this.outerHTML=${JSON.stringify(fallback)}" /></div>`;
+    }
+    return `<div class="svc-banner">${fallback}</div>`;
   }
 
   function renderCards() {
@@ -71,10 +95,12 @@ export function mountServicesGrid(filterBar, grid, onApply) {
       const waUrl = `https://wa.me/${WA_PHONE}?text=${msg}`;
       return `
         <article class="svc-card" data-title="${escapeHtml(s.title)}" data-wa="${waUrl}">
-          <div>
+          <div class="svc-top">
             ${renderBanner(s)}
-            <h3>${escapeHtml(s.title)}</h3>
-            <ul>${(s.items || []).map(i => `<li>• ${escapeHtml(i)}</li>`).join('')}</ul>
+            <div class="svc-info">
+              <h3>${escapeHtml(s.title)}</h3>
+              <ul>${(s.items || []).map(i => `<li>• ${escapeHtml(i)}</li>`).join('')}</ul>
+            </div>
           </div>
           <div class="svc-foot">
             <span class="tag">${escapeHtml(s.priceLabel || s.badge || 'Flexible')}</span>

@@ -62,6 +62,31 @@ app.get('/api/assets-manifest', (req, res) => {
     res.json([]);
   }
 });
+app.use('/apks', express.static(path.join(__dirname, 'public', 'apks')));
+app.get('/api/apps', (req, res) => {
+  const appsFile = path.join(__dirname, 'data', 'apps.json');
+  const apkDir = path.join(__dirname, 'public', 'apks');
+  let items = [];
+  try {
+    items = JSON.parse(fs.readFileSync(appsFile, 'utf8'));
+  } catch {
+    items = [];
+  }
+  const files = fs.existsSync(apkDir)
+    ? fs.readdirSync(apkDir).filter(f => /.apk$/i.test(f))
+    : [];
+  const enriched = items.map(app => {
+    if (app.type !== 'apk') return { ...app, available: true };
+    const filename = String(app.url || '').split('/').pop();
+    const matched = files.find(f => f.toLowerCase() === String(filename || '').toLowerCase());
+    return {
+      ...app,
+      available: Boolean(matched),
+      url: matched ? '/apks/' + matched : app.url
+    };
+  });
+  res.json({ apps: enriched, apkFiles: files });
+});
 app.use('/api', createPublicRoutes(ctx));
 app.use('/api/admin', createAdminRoutes(ctx));
 

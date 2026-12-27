@@ -8,7 +8,7 @@ module.exports = function createPublicRoutes(ctx) {
   router.get('/catalog', (req, res) => {
     res.json({
       printingRatePerPage: ctx.config.printingRatePerPage,
-      services: ctx.config.services,
+      services: Array.isArray(ctx.config.services) && ctx.config.services.length ? ctx.config.services : [{"id":"web-apps-ai","title":"Web, Apps & AI Studio","icon":"AI","badge":"New Studio","priceLabel":"Custom Quote","cat":["Popular Services","All Services","Tech & AI"],"items":["Business, school & portal websites (PWAs)","Android/web apps & custom dashboards","AI assistants, automation & tech support"]}],
       contact: ctx.config.contact || { phone: "0700 123 456", email: "info@hightechict.co.ke", extraContacts: [] }
     });
   });

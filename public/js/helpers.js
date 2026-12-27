@@ -6,7 +6,7 @@ export const CATEGORIES = [
   'Education',
   'Transport',
   'Printing & Docs'
-];
+, 'Tech & AI'];
 
 export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({

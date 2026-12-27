@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HighTech App Store — APK &amp; PWA Hub</title>
+  <link rel="stylesheet" href="/css/01-base.css" />
+  <link rel="stylesheet" href="/css/02-hero.css" />
+  <link rel="stylesheet" href="/css/03-tabs.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo-box">HT</div>
+        <div>
+          <strong>HighTech App Store</strong>
+          <small>PWA &amp; APK Hub</small>
+        </div>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/#track">Chatroom</a>
+        <a class="btn btn-navy" href="/private-portal.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge">● Live Release Hub</span>
+      <h1>Apps &amp; PWA Store<span>Install in one tap.</span></h1>
+      <p>Fast, lightweight PWAs with automatic updates, plus verified Android APKs when you need offline sideloading.</p>
+      <div class="hero-actions">
+        <button id="pwaInstallBtn" class="btn btn-wa" type="button">Install Storefront PWA</button>
+        <a class="btn" href="/#order">Request App Build</a>
+      </div>
+    </section>
+
+    <div class="filters" id="appFilters"></div>
+    <section class="services-grid" id="appGrid"></section>
+
+    <details class="install-drawer">
+      <summary>How to install an APK on Android</summary>
+      <ol style="margin:10px 0 0;padding-left:18px;color:#475569;font-size:13px;line-height:1.6">
+        <li>Tap <strong>Download APK</strong> on any available card above.</li>
+        <li>When prompted, allow <strong>Install unknown apps</strong> for your browser.</li>
+        <li>For instant updates with zero manual downloads, pick the <strong>PWA</strong> version instead.</li>
+      </ol>
+    </details>
+  </main>
+
+  <script type="module" src="/js/app-store.js"></script>
+</body>
+</html>
